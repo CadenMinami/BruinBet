@@ -7,14 +7,28 @@ import { placeBet } from "../services/betting.js"
 
 const router = Router();
 const todo = (req, res) => res.status(501).json({ todo: true });
+const CATEGORIES = Market.schema.path("category").enumValues;
 
-// List open markets, closing soonest first. Aadarsh adds search/filter here.
+// open markets, closing soonest first. optional ?q= and ?category=
 router.get("/", async (req, res) => {
-    const markets = await Market.find({
-        status: "open",
-        closesAt: { $gt: new Date() },
-    }).sort({ closesAt: 1 });
+    const filter = { status: "open", closesAt: { $gt: new Date() } };
 
+    const q = typeof req.query.q === "string" ? req.query.q.trim() : "";
+    if (q) {
+        // escape special chars so searching stuff like "30+" doesnt break
+        const safe = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        filter.question = { $regex: safe, $options: "i" };
+    }
+
+    const { category } = req.query;
+    if (category) {
+        if (!CATEGORIES.includes(category)) {
+            return res.status(400).json({ error: `Category must be one of: ${CATEGORIES.join(", ")}.` });
+        }
+        filter.category = category;
+    }
+
+    const markets = await Market.find(filter).sort({ closesAt: 1 });
     res.json({ markets });
 });
 // One market by id, any status, so closed markets can still be settled
@@ -30,7 +44,7 @@ router.get("/:id", async (req, res) => {
 
     res.json({ market });
 });
-const CATEGORIES = Market.schema.path("category").enumValues;
+
 
 // Create a market admins
 router.post("/", requireAuth, requireAdmin, async (req, res) => {
