@@ -3,6 +3,7 @@ import { requireAuth, requireAdmin } from "../middleware/auth.js";
 import mongoose from "mongoose";
 import Market from "../models/Market.js";
 import { settleMarket } from "../services/settlement.js";
+import { placeBet } from "../services/betting.js"
 
 const router = Router();
 const todo = (req, res) => res.status(501).json({ todo: true });
@@ -81,7 +82,23 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
 
     res.status(201).json({ market });
 });
-router.post("/:id/bets", todo); // Aadarsh
+// place a bet
+router.post("/:id/bets", requireAuth, async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+        return res.status(400).json({ error: "Invalid market id." });
+    }
+
+    const { outcomeIndex, amount } = req.body ?? {};
+    if (!Number.isInteger(outcomeIndex) || outcomeIndex < 0) {
+        return res.status(400).json({ error: "outcomeIndex must be an outcome index (0, 1, ...)." });
+    }
+    if (!Number.isInteger(amount) || amount <= 0) {
+        return res.status(400).json({ error: "Bet amount must be a whole number above 0." });
+    }
+
+    const result = await placeBet(req.userId, req.params.id, outcomeIndex, amount);
+    res.status(201).json(result);
+});
 
 // Settle market and pay winners 
 router.post("/:id/settle", requireAuth, requireAdmin, async (req, res) => {
