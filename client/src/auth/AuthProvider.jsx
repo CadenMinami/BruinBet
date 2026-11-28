@@ -1,0 +1,115 @@
+import { useCallback, useEffect, useState } from 'react'
+import { apiRequest } from '../api.js'
+import { AuthContext } from './context.js'
+import { getToken, saveToken, tokenExpiresAt, TOKEN_KEY, SESSION_EXPIRED_EVENT } from './session.js'
+
+export default function AuthProvider({ children }) {
+  const [token, setToken] = useState(getToken)
+  const [session, setSession] = useState(() => ({ status: token ? 'loading' : 'anonymous', user: null, error: '' }))
+  const [notice, setNotice] = useState('')
+  const [retryCount, setRetryCount] = useState(0)
+
+  const clearSession = useCallback((message = '') => {
+    saveToken('')
+    setToken('')
+    setSession({ status: 'anonymous', user: null, error: '' })
+    setNotice(message)
+  }, [])
+
+  const expireSession = useCallback((expectedToken) => {
+    if (getToken() === expectedToken) clearSession('Your session expired. Please log in again.')
+  }, [clearSession])
+
+  useEffect(() => {
+    const onExpired = (event) => expireSession(event.detail)
+    const onStorage = (event) => {
+      if (event.key === TOKEN_KEY || event.key === null) {
+        const nextToken = getToken()
+        setSession({ status: nextToken ? 'loading' : 'anonymous', user: null, error: '' })
+        setToken(nextToken)
+      }
+    }
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired)
+    window.addEventListener('storage', onStorage)
+    return () => {
+      window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired)
+      window.removeEventListener('storage', onStorage)
+    }
+  }, [expireSession])
+
+  useEffect(() => {
+    if (!token) return
+    // Expiry is only a UI timer; /me verifies the token and supplies the user/role.
+    const remaining = tokenExpiresAt(token) - Date.now()
+    const controller = new AbortController()
+    const timer = setTimeout(() => expireSession(token), Math.max(0, Math.min(remaining, 2147483647)))
+    if (remaining <= 0) return () => clearTimeout(timer)
+
+    apiRequest('/auth/me', { auth: true, token, signal: controller.signal })
+      .then(({ user }) => {
+        if (!controller.signal.aborted && getToken() === token) {
+          if (!user?.id) throw new Error('Could not load your account. Please try again.')
+          setSession({ status: 'authenticated', user, error: '' })
+        }
+      })
+      .catch((error) => {
+        if (controller.signal.aborted || getToken() !== token) return
+        if (error.status === 401) expireSession(token)
+        else setSession({ status: 'error', user: null, error: error.message })
+      })
+
+    return () => {
+      controller.abort()
+      clearTimeout(timer)
+    }
+  }, [token, retryCount, expireSession])
+
+  function acceptLogin(result) {
+    if (typeof result.token !== 'string' || !result.token) throw new Error('No login session was returned. Please try again.')
+    saveToken(result.token)
+    setNotice('')
+    setSession({ status: 'loading', user: null, error: '' })
+    setToken(result.token)
+    setRetryCount((count) => count + 1)
+  }
+
+  async function signIn(email, password) {
+    const result = await apiRequest('/auth/login', { method: 'POST', body: { email, password } })
+    acceptLogin(result)
+  }
+
+  async function signup({ username, email, password }) {
+    const result = await apiRequest('/auth/signup', { method: 'POST', body: { username, email, password } })
+    try {
+      // Accept a signup token while retaining compatibility with older servers.
+      if (result.token) acceptLogin(result)
+      else await signIn(email, password)
+      return { signedIn: true }
+    } catch {
+      // Account creation succeeded, so send the user to login instead of resubmitting signup.
+      return { signedIn: false }
+    }
+  }
+
+  function retry() {
+    setSession({ status: 'loading', user: null, error: '' })
+    setRetryCount((count) => count + 1)
+  }
+
+  // Existing consumers can await this after betting to refresh the displayed balance.
+  async function refreshUser() {
+    const currentToken = getToken()
+    if (!currentToken) return null
+    const { user } = await apiRequest('/auth/me', { auth: true, token: currentToken })
+    if (getToken() !== currentToken) return null
+    if (!user?.id) throw new Error('Could not load your account. Please try again.')
+    setSession({ status: 'authenticated', user, error: '' })
+    return user
+  }
+
+  return (
+    <AuthContext.Provider value={{ ...session, loading: session.status === 'loading', notice, signIn, login: (nextToken) => acceptLogin({ token: nextToken }), signup, logout: () => clearSession(), retry, refreshUser }}>
+      {children}
+    </AuthContext.Provider>
+  )
+}

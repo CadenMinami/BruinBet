@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
+import { apiRequest } from '../api.js'
 import './MyBets.css'
-
-const API_URL = 'http://localhost:4000/api'
 
 function MyBets() {
   const [bets, setBets] = useState([])
@@ -9,34 +8,24 @@ function MyBets() {
   const [error, setError] = useState('')
 
   useEffect(() => {
+    const controller = new AbortController()
     async function loadBets() {
       try {
-        const res = await fetch(API_URL + '/users/me/bets', {
-          headers: { Authorization: 'Bearer ' + localStorage.getItem('token') },
-        })
-        if (res.status === 401) {
-          setError('You need to log in to see your bets')
-          return
-        }
-        if (!res.ok) {
-          setError('Could not load your bets')
-          return
-        }
-        const data = await res.json()
+        const data = await apiRequest('/users/me/bets', { auth: true, signal: controller.signal })
         // works if the server sends [...] or { bets: [...] }, depending on endpoint
         setBets(Array.isArray(data) ? data : data.bets || [])
       } catch (err) {
-        console.error(err)
-        setError('Could not reach the server')
+        if (!controller.signal.aborted) setError(err.message)
       } finally {
-        setLoading(false)
+        if (!controller.signal.aborted) setLoading(false)
       }
     }
     loadBets()
+    return () => controller.abort()
   }, [])
 
   if (loading) return <p>Loading your bets...</p>
-  if (error) return <p className="error">{error}</p>
+  if (error) return <p className="error" role="alert">{error}</p>
   if (bets.length === 0) return <p>No bets yet. Go pick a market!</p>
 
   return (

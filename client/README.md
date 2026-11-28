@@ -1,16 +1,60 @@
-# React + Vite
+# BruinBet frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React screens for UCLA signup, login, account details, My Bets, and admin market creation.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+From the repository root, install dependencies:
 
-## React Compiler
+```sh
+npm ci --prefix server
+npm ci --prefix client
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Configure the backend's ignored `server/.env` with its MongoDB URI, JWT secret, and port 4000. Keep credentials out of Git. Start the server and client in separate terminals:
 
-## Expanding the Oxlint configuration
+```sh
+npm run dev --prefix server
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+```sh
+npm run dev --prefix client
+```
+
+Open the local URL printed by Vite, normally http://localhost:5173. Vite forwards `/api` requests to the backend on port 4000. An optional `client/.env.local` can override `VITE_API_URL`; see `.env.example`. All `VITE_` values are public, so never put passwords or JWT signing secrets there.
+
+## Authentication flow
+
+- `/signup` validates the username, UCLA email domain, password length, and password confirmation. The server remains responsible for validation and password hashing. Email format validation does not verify ownership of that address.
+- Signup accepts either `{ user }` or `{ token, user }`. When only a user is returned, the client logs in automatically. If that second request fails, it sends the person to login with an account-created message.
+- Login stores the JWT under the existing browser storage key `token`. `/api/auth/me` verifies the session and supplies account data and the admin role, including after a refresh.
+- Expired or rejected sessions return to login. Temporary connection/server errors offer retry without discarding an otherwise valid token. Logout is reflected across tabs.
+- Logout removes the browser's credential; the backend does not revoke an already-issued JWT. It remains valid until its server-enforced expiry.
+- `/account`, `/my-bets`, and `/admin/create` require login. The Markets home route (`/`) stays public. Admin navigation and the admin form also check the current user's role. Backend middleware independently enforces authorization.
+- Protected API requests share the configured URL, Bearer header, and expired-session handling.
+
+My Bets and Admin Create retain the existing components and use the implemented backend handlers. The public Markets home retains its existing placeholder; building the markets list is separate work.
+
+The existing `AuthContext` import, `login(token, user)`, `loading`, `refreshUser()`, and `api()` interfaces remain available. The forms use `signIn(email, password)`; both login paths verify `/auth/me` before showing protected content. Call `refreshUser()` after a balance-changing action to update the account and navigation.
+
+## Checks
+
+From the repository root:
+
+```sh
+npm run test --prefix client
+npm run lint --prefix client
+npm run build --prefix client
+```
+
+Install the test browser once, then run browser tests:
+
+```sh
+cd client
+npx playwright install chromium
+npm run test:e2e
+```
+
+Browser tests start a separate Vite server on port 5174 and mock the API; they do not create Atlas users or markets. They cover signup responses, invalid credentials, session restoration/expiry, logout across tabs, role guards, error recovery, and mobile forms.
+
+For deployment, configure the host to serve `index.html` for application routes such as `/login` and `/my-bets`. Set the public API URL at build time if the API is hosted separately.
