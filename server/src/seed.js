@@ -23,6 +23,11 @@ async function seed() {
     const closeInMinutes = Number(process.argv[2]) || 10;
 
     await mongoose.connect(process.env.MONGODB_URI);
+
+    // no db name in the uri = everyone lands in "test" and wipes each other's data
+    if (mongoose.connection.name === "test") {
+        throw new Error("MONGODB_URI has no database name");
+    }
     console.log("Connected to", mongoose.connection.name, "- clearing old data");
 
     // bets and comments point to users/markets so they have to go too
