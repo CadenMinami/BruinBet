@@ -1,22 +1,47 @@
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000/api'
+import { getToken, SESSION_EXPIRED_EVENT } from './auth/session.js'
 
-// fetch w token + json, throws w the server's error msg
-export async function api(path, { method = 'GET', body } = {}) {
-    const token = localStorage.getItem('token')
-    const res = await fetch(API_URL + path, {
-        method,
-        headers: {
-            ...(body ? { 'Content-Type': 'application/json' } : {}),
-            ...(token ? { Authorization: 'Bearer ' + token } : {}),
-        },
-        body: body ? JSON.stringify(body) : undefined,
+const API_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '')
+
+// Preserve the shared helper used by the existing frontend.
+export function api(path, options = {}) {
+  return apiRequest(path, { auth: true, ...options })
+}
+
+export class ApiError extends Error {
+  constructor(message, status) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+  }
+}
+
+export async function apiRequest(path, { method = 'GET', body, auth = false, token, signal } = {}) {
+  const requestToken = auth ? (token ?? getToken()) : ''
+  const headers = {}
+  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  if (requestToken) headers.Authorization = `Bearer ${requestToken}`
+
+  let response
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      method, headers, signal,
+      body: body === undefined ? undefined : JSON.stringify(body),
     })
+  } catch (error) {
+    if (error.name === 'AbortError') throw error
+    throw new ApiError('Could not reach BruinBet. Check your connection and try again.', 0)
+  }
 
-    const data = await res.json().catch(() => ({}))
-    if (!res.ok) {
-        const err = new Error(data.error || 'Something went wrong')
-        err.status = res.status
-        throw err
-    }
-    return data
+  const data = await response.json().catch(() => null)
+  if (response.status === 401 && auth && requestToken && requestToken === getToken()) {
+    window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT, { detail: requestToken }))
+  }
+  if (!response.ok) {
+    const message = response.status === 501
+      ? 'This feature is not available yet. Please check back soon.'
+      : data?.error || 'Something went wrong. Please try again.'
+    throw new ApiError(message, response.status)
+  }
+  if (!data) throw new ApiError('The server returned an unexpected response. Please try again.', response.status)
+  return data
 }

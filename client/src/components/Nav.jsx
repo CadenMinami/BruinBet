@@ -1,31 +1,30 @@
-import { Link } from 'react-router-dom'
-import { useAuth } from '../AuthContext'
+import { Link, NavLink } from 'react-router-dom'
+import { useAuth } from '../AuthContext.jsx'
 
-function Nav() {
-    const { user, logout } = useAuth()
+export default function Nav() {
+  const { user, loading, logout } = useAuth()
 
-    return (
-        <nav className="nav">
-            <Link to="/" className="logo">BruinBet</Link>
-            <Link to="/">Markets</Link>
-            {user && <Link to="/my-bets">My Bets</Link>}
-            {user?.isAdmin && <Link to="/admin/create">Create Market</Link>}
-
-            <div className="nav-right">
-                {user ? (
-                    <>
-                        <span className="balance">{user.balance} B-Coins</span>
-                        <button onClick={logout}>Log out</button>
-                    </>
-                ) : (
-                    <>
-                        <Link to="/login">Log in</Link>
-                        <Link to="/signup">Sign up</Link>
-                    </>
-                )}
-            </div>
-        </nav>
-    )
+  return (
+    <header className="site-header">
+      <Link to="/" className="brand"><span className="brand-mark">B</span> BruinBet<span className="brand-dot">.</span></Link>
+      <nav className="primary-nav" aria-label="Main navigation">
+        <NavLink to="/" end>Markets</NavLink>
+        {user && <>
+          <NavLink to="/account">Account</NavLink>
+          <NavLink to="/my-bets">My bets</NavLink>
+        </>}
+        {user?.isAdmin === true && <NavLink to="/admin/create">Create market</NavLink>}
+      </nav>
+      <div className="header-account">
+        {loading ? <span className="header-balance">Checking session…</span> : user ? <>
+          <span className="header-balance">{Number(user.balance).toLocaleString('en-US')} B-Coins</span>
+          <span className="avatar" aria-hidden="true">{user.username?.charAt(0).toUpperCase() || 'B'}</span>
+          <button className="text-button" onClick={logout}>Log out</button>
+        </> : <>
+          <Link to="/login">Log in</Link>
+          <Link className="button" to="/signup">Sign up</Link>
+        </>}
+      </div>
+    </header>
+  )
 }
-
-export default Nav

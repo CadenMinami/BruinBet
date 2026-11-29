@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { apiRequest } from '../api.js'
+import { useAuth } from '../auth/context.js'
 import './AdminCreate.css'
-
-const API_URL = 'http://localhost:4000/api'
 
 const CATEGORIES = ['D1 Sports', 'IM Sports', 'Dining', 'Campus', 'Other']
 
@@ -17,30 +17,9 @@ function AdminCreate() {
   const [closesAt, setClosesAt] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
-  // null = still checking
-  const [isAdmin, setIsAdmin] = useState(null)
-
-  // regular users shouldnt see the form at all, server checks again on submit
-  useEffect(() => {
-    async function checkAdmin() {
-      try {
-        const res = await fetch(API_URL + '/auth/me', {
-          headers: { Authorization: 'Bearer ' + localStorage.getItem('token') },
-        })
-        if (!res.ok) {
-          setIsAdmin(false)
-          return
-        }
-        const data = await res.json()
-        const user = data.user || data
-        setIsAdmin(user.isAdmin === true)
-      } catch (err) {
-        console.error(err)
-        setIsAdmin(false)
-      }
-    }
-    checkAdmin()
-  }, [])
+  const { user } = useAuth()
+  const isAdmin = user?.isAdmin === true
+  const [submitting, setSubmitting] = useState(false)
 
   function changeOutcome(index, field, value) {
     const copy = outcomes.map((outcome) => ({ ...outcome }))
@@ -71,6 +50,7 @@ function AdminCreate() {
 
   async function handleSubmit(event) {
     event.preventDefault()
+    if (submitting) return
     setMessage('')
 
     const formError = checkForm()
@@ -88,36 +68,20 @@ function AdminCreate() {
       closesAt: new Date(closesAt).toISOString(),
     }
 
+    setSubmitting(true)
     try {
-      const res = await fetch(API_URL + '/markets', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: 'Bearer ' + localStorage.getItem('token'),
-        },
-        body: JSON.stringify(market),
-      })
-      const data = await res.json().catch(() => ({}))
-
-      if (res.status === 401) {
-        setError('You need to log in first')
-      } else if (res.status === 403) {
-        setError('Only admins can create markets')
-      } else if (!res.ok) {
-        setError(data.error || 'Could not create market')
-      } else {
-        setMessage('Market created: ' + market.question)
-        setQuestion('')
-        setOutcomes(startingOutcomes)
-        setClosesAt('')
-      }
+      await apiRequest('/markets', { method: 'POST', auth: true, body: market })
+      setMessage('Market created: ' + market.question)
+      setQuestion('')
+      setOutcomes(startingOutcomes)
+      setClosesAt('')
     } catch (err) {
-      console.error(err)
-      setError('Could not reach the server')
+      setError(err.message)
+    } finally {
+      setSubmitting(false)
     }
   }
 
-  if (isAdmin === null) return <p>Loading...</p>
   if (!isAdmin) {
     return (
       <div className="admin-create">
@@ -192,10 +156,10 @@ function AdminCreate() {
           />
         </label>
 
-        {error && <p className="error">{error}</p>}
-        {message && <p className="success">{message}</p>}
+        {error && <p className="error" role="alert">{error}</p>}
+        {message && <p className="success" role="status">{message}</p>}
 
-        <button type="submit">Create market</button>
+        <button type="submit" disabled={submitting}>{submitting ? 'Creating…' : 'Create market'}</button>
       </form>
     </div>
   )
