@@ -2,6 +2,7 @@ import { Router } from "express";
 import { requireAuth, requireAdmin } from "../middleware/auth.js";
 import mongoose from "mongoose";
 import Market from "../models/Market.js";
+import Comment from "../models/Comment.js";
 import { settleMarket } from "../services/settlement.js";
 import { placeBet } from "../services/betting.js"
 
@@ -130,7 +131,39 @@ router.post("/:id/settle", requireAuth, requireAdmin, async (req, res) => {
 });
 
 
-router.get("/:id/comments", todo); // Juhn
-router.post("/:id/comments", todo); // Juhn
+// comments on a market, oldest first. logged out people can still read them
+router.get("/:id/comments", async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+        return res.status(400).json({ error: "Invalid market id." });
+    }
+
+    const comments = await Comment.find({ market: req.params.id })
+        .sort({ createdAt: 1 })
+        .populate("user", "username");
+
+    res.json({ comments });
+});
+
+// post a comment, need to be logged in
+router.post("/:id/comments", requireAuth, async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+        return res.status(400).json({ error: "Invalid market id." });
+    }
+
+    const text = typeof req.body?.text === "string" ? req.body.text.trim() : "";
+    if (!text || text.length > 500) {
+        return res.status(400).json({ error: "Comment has to be 1-500 characters." });
+    }
+
+    const market = await Market.findById(req.params.id);
+    if (!market) {
+        return res.status(404).json({ error: "Market not found." });
+    }
+
+    const comment = await Comment.create({ user: req.userId, market: market._id, text });
+    await comment.populate("user", "username");
+
+    res.status(201).json({ comment });
+});
 
 export default router;
