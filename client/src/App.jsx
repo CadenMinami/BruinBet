@@ -1,5 +1,6 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { BrowserRouter, Link, Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import { api } from './api.js'
 import { AuthProvider } from './AuthContext.jsx'
 import RequireAuth from './auth/RequireAuth.jsx'
 import { useAuth } from './auth/context.js'
@@ -40,6 +41,42 @@ function AppLayout() {
   )
 }
 
+const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 2 })
+
+function BettingStats() {
+  const [stats, setStats] = useState(null)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    const controller = new AbortController()
+    api('/users/me', { signal: controller.signal })
+      .then(({ stats }) => {
+        if (controller.signal.aborted) return
+        if (!stats) throw new Error('The server did not return your betting stats.')
+        setStats(stats)
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setError(error.message)
+      })
+    return () => controller.abort()
+  }, [])
+
+  return (
+    <section className="account-card account-stats" aria-labelledby="betting-stats-heading">
+      <div className="card-topline"><h2 id="betting-stats-heading">Betting stats</h2></div>
+      {error && <p role="alert">{error}</p>}
+      {!error && !stats && <p role="status">Loading betting stats…</p>}
+      {stats && <dl>
+        <div><dt>Total bets</dt><dd>{stats.totalBets}</dd></div>
+        <div><dt>Wins</dt><dd>{stats.wins}</dd></div>
+        <div><dt>Losses</dt><dd>{stats.losses}</dd></div>
+        <div><dt>Pending bets</dt><dd>{stats.pending}</dd></div>
+        <div><dt>Win rate</dt><dd>{percent.format(stats.winRate)}</dd></div>
+      </dl>}
+    </section>
+  )
+}
+
 function AccountHome() {
   const { user } = useAuth()
   return (
@@ -60,6 +97,7 @@ function AccountHome() {
           </span>
         </section>
       </div>
+      <BettingStats key={user.id} />
       <section className="next-call">
         <h2>See all your bets and their results in one place.</h2>
         <Link className="button" to="/portfolio">View Portfolio <span aria-hidden="true">→</span></Link>

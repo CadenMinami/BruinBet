@@ -72,6 +72,9 @@
 .account-card dt { color: var(--muted); font-size: 12px; margin-bottom: 7px; }
 .account-card dd { margin: 0 0 20px; font-size: 15px; overflow-wrap: anywhere; }
 .account-card dd:last-child { margin-bottom: 0; }
+.account-stats { margin-top: 24px; }
+.account-stats dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 20px; }
+.account-stats > p { margin: 0; }
 .next-call { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 26px; border: 1px solid var(--border); border-radius: 16px; padding: 30px; background: #fffdf6; }
 .next-call .eyebrow { color: #82661c; margin-bottom: 10px; }
 .next-call h2 { margin-bottom: 10px; }

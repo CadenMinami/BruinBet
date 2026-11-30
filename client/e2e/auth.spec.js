@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test'
 
 const credentials = { email: 'bruin_test@ucla.edu', password: 'DemoOnly123!' }
 const regularUser = { id: 'aaaaaaaaaaaaaaaaaaaaaaaa', username: 'bruin_test', email: credentials.email, balance: 1000, isAdmin: false }
+const emptyStats = { totalBets: 0, wins: 0, losses: 0, pending: 0, winRate: 0 }
 const token = (seconds = 3600) => ['header', Buffer.from(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + seconds, sub: regularUser.id })).toString('base64url'), 'test-signature'].join('.')
 
 const sampleMarket = {
@@ -15,7 +16,19 @@ const sampleMarket = {
 }
 
 async function api(page, overrides = {}) {
-  const state = { user: { ...regularUser }, token: token(), meStatus: 200, signupStatus: 201, signupToken: false, loginStatus: 200, betsStatus: 200, markets: [sampleMarket], ...overrides }
+  const state = {
+    user: { ...regularUser },
+    token: token(),
+    meStatus: 200,
+    signupStatus: 201,
+    signupToken: false,
+    loginStatus: 200,
+    betsStatus: 200,
+    markets: [sampleMarket],
+    statsStatus: 200,
+    stats: emptyStats,
+    ...overrides,
+  }
   const calls = []
   await page.context().route('**/api/**', async (route) => {
     const request = route.request()
@@ -37,6 +50,9 @@ async function api(page, overrides = {}) {
     } else if (path === '/api/auth/me') {
       status = state.meStatus
       data = status === 200 ? { user: state.user } : { error: status === 401 ? 'Invalid or expired token.' : 'Service temporarily unavailable.' }
+    } else if (path === '/api/users/me') {
+      status = state.statsStatus
+      data = status === 200 ? { user: state.user, stats: state.stats } : { error: 'Unable to load your betting stats.' }
     } else if (path === '/api/users/me/bets') {
       status = state.betsStatus
       data = status === 200 ? { bets: [] } : { error: 'Unavailable' }
@@ -194,6 +210,36 @@ test('temporary account-fetch failure keeps the token and can be retried', async
   state.meStatus = 200
   await page.getByRole('button', { name: 'Try again' }).click()
   await expect(page.getByRole('heading', { name: 'bruin_test' })).toBeVisible()
+})
+
+test('account displays zeros and 0% for a user with no bets', async ({ page }) => {
+  const { state, calls } = await api(page)
+  await page.addInitScript((value) => localStorage.setItem('token', value), state.token)
+  await page.goto('/account')
+  const stats = page.getByRole('region', { name: 'Betting stats' })
+  await expect(stats.locator('dt')).toHaveText(['Total bets', 'Wins', 'Losses', 'Pending bets', 'Win rate'])
+  await expect(stats.locator('dd')).toHaveText(['0', '0', '0', '0', '0%'])
+  expect(calls.find((call) => call.path === '/api/users/me')).toMatchObject({
+    method: 'GET', authorization: 'Bearer ' + state.token,
+  })
+})
+
+test('account displays settled and pending bets with a percentage win rate', async ({ page }) => {
+  const { state } = await api(page, { stats: { totalBets: 6, wins: 3, losses: 1, pending: 2, winRate: 0.75 } })
+  await page.addInitScript((value) => localStorage.setItem('token', value), state.token)
+  await page.goto('/account')
+  const stats = page.getByRole('region', { name: 'Betting stats' })
+  await expect(stats.locator('dd')).toHaveText(['6', '3', '1', '2', '75%'])
+})
+
+test('account keeps its details visible if betting stats fail to load', async ({ page }) => {
+  const { state } = await api(page, { statsStatus: 503 })
+  await page.addInitScript((value) => localStorage.setItem('token', value), state.token)
+  await page.goto('/account')
+  const stats = page.getByRole('region', { name: 'Betting stats' })
+  await expect(stats.getByRole('alert')).toHaveText('Unable to load your betting stats.')
+  await expect(page.getByRole('heading', { name: 'Account details' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Current balance' })).toBeVisible()
 })
 
 test('protected API 401 redirects an existing session to login', async ({ page }) => {
