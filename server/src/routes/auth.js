@@ -1,20 +1,10 @@
 import { Router } from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import User from "../models/User.js";
+import User, { toPublicUser } from "../models/User.js";
 import { requireAuth } from "../middleware/auth.js";
 
 const router = Router();
-
-function toPublicUser(user) {
-  return {
-    id: user._id.toString(),
-    username: user.username,
-    email: user.email,
-    balance: user.balance,
-    isAdmin: user.isAdmin,
-  };
-}
 
 function signToken(user, jwtSecret) {
   return jwt.sign({}, jwtSecret, {

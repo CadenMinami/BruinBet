@@ -11,4 +11,14 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+export function toPublicUser(user) {
+  return {
+    id: user._id.toString(),
+    username: user.username,
+    email: user.email,
+    balance: user.balance,
+    isAdmin: user.isAdmin,
+  };
+}
+
 export default mongoose.model("User", userSchema);
