@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api.js'
 import './Markets.css'
-
+import { useAuth } from '../AuthContext.jsx'
 const CATEGORIES = ['D1 Sports', 'IM Sports', 'Dining', 'Campus', 'Other']
 
 // home page. open markets w search + category filter
@@ -12,6 +12,21 @@ export default function Markets() {
     const [markets, setMarkets] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
+
+
+    const { user } = useAuth()
+    const [toSettle, setToSettle] = useState([])
+
+    // admins see markets that closed but still need a winner
+    useEffect(() => {
+        if (!user?.isAdmin) {
+            setToSettle([])
+            return
+        }
+        api('/markets/needs-settling')
+            .then((data) => setToSettle(data.markets))
+            .catch(() => setToSettle([]))
+    }, [user])
 
     useEffect(() => {
         let cancelled = false
@@ -42,7 +57,18 @@ export default function Markets() {
     return (
         <main>
             <h1 className="page-title">Markets</h1>
-
+            {toSettle.length > 0 && (
+                <section className="settle-panel">
+                    <h2>Needs settling ({toSettle.length})</h2>
+                    <ul>
+                        {toSettle.map((m) => (
+                            <li key={m._id}>
+                                <Link to={`/markets/${m._id}`}>{m.question}</Link>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
             <div className="market-filters">
                 <input
                     type="search"
