@@ -1,6 +1,6 @@
 /* result labels + table on portfolio */
 .badge {
-  padding: 2px 8px;
+  padding: 5px 10px;
   border-radius: 8px;
   font-size: 0.85em;
   font-weight: bold;
@@ -18,7 +18,7 @@
 }
 
 .badge-pending {
-  background: #e8e8e8;
+  background: #c9c9c9;
   color: #444;
 }
 
@@ -98,4 +98,33 @@
   font-size: 1.2em;
 }
 
+.text-good {
+  color: #138336;
+}
 
+.text-bad{
+  color: #a71616;
+}
+
+.bet-tabs {
+  display: flex;
+  gap: 10px;
+}
+
+.bet-tab {
+  background-color: white;
+  color: var(--navy);
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  padding: 7px 16px;
+  margin-bottom: 20px;
+}
+
+.bet-tab:hover {
+  background-color: #dae2e9;
+}
+
+.bet-tab.active {
+  background-color: #677886;
+  color: white;
+}

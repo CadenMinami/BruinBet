@@ -6,6 +6,7 @@ function Portfolio() {
   const [bets, setBets] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [tab, setTab] = useState('open') 
 
   useEffect(() => {
     const controller = new AbortController()
@@ -29,23 +30,41 @@ function Portfolio() {
   if (bets.length === 0) return <p>No bets yet. Go pick a market!</p>
 
   const openBets = bets.filter((bet) => bet.result == 'pending')
+  const closedBets = bets.filter((bet) => bet.result == 'won' || bet.result == 'lost')
+  const wonBets = bets.filter((bet) => bet.result == 'won')
+  const shownBets = tab === 'open' ? openBets : closedBets
 
   const totalInBets =  openBets.reduce((sum, bet) => sum + bet.amount, 0)
+  const totalWinnings = wonBets.reduce((sum, bet) => sum + bet.potentialPayout, 0)
+  const totalSpentOnClosed = closedBets.reduce((sum, bet) => sum + bet.amount, 0)
+  const netProfit = totalWinnings - totalSpentOnClosed
+
+  const summaryLabel  = tab === 'open' ? "IN OPEN BETS"  : "IN NET PROFITS"
+  const summaryAmount = tab === 'open' ? totalInBets : netProfit
 
   return (
     <div className="portfolio">
       <h1>Portfolio</h1>
 
+      <div className="bet-tabs">
+        <button type="button" className={tab === 'open' ? 'bet-tab active' : 'bet-tab'} onClick={() => setTab('open')}>
+          OPEN
+        </button>
+        <button type="button" className={tab === 'closed' ? 'bet-tab active' : 'bet-tab'} onClick={() => setTab('closed')}>
+          CLOSED
+        </button>
+      </div>
+
       <section className="portfolio-summary">
         <p className="balance-number">
-          {Number(totalInBets).toLocaleString('en-US')}
+          {Number(summaryAmount).toLocaleString('en-US')}
           <span className="coin-icon" aria-hidden="true">B</span>
         </p>
-        <p className="eyebrow">IN OPEN BETS</p>
+        <p className="eyebrow">{summaryLabel}</p>
       </section>
 
       <div className="bet-list">
-        {bets.map((bet) => (
+        {shownBets.map((bet) => (
           <BetCard key={bet._id} bet={bet} />
         ))}
       </div>
@@ -60,13 +79,13 @@ function BetCard({ bet }) {
   const pick =
     market && market.outcomes[bet.outcomeIndex]
       ? market.outcomes[bet.outcomeIndex].label
-      : 'Outcome ' + (bet.outcomeIndex + 1)
-  
+      : 'Outcome ' + (bet.outcomeIndex + 1)  
   const chance = Math.round(1 / bet.odds * 100)
-
   let payoutText = 'Pays ' + bet.potentialPayout + ' B-Coins'
   if (bet.result === 'won') payoutText = '+' + bet.potentialPayout
   if (bet.result === 'lost') payoutText = '0'
+
+  const goodOrBad = chance >= 50 ? 'good' : 'bad'
 
   return (
     <article className="bet-card">
@@ -83,7 +102,7 @@ function BetCard({ bet }) {
           <p>Bet {bet.amount} B-Coins</p>
         </div>
         <div className = "bet-payout-details">
-          <p className="bet-odds">{chance}% chance</p>
+          <p className={"bet-odds" + " text-" + goodOrBad}>{chance}% chance</p>
           <p className="bet-payout">{payoutText}</p>
         </div>
         
