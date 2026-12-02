@@ -25,7 +25,6 @@ function AppLayout() {
       <a className="skip-link" href="#account-content">Skip to content</a>
       <Nav />
       <div className="app-content" id="account-content" tabIndex={-1}><Outlet /></div>
-      <footer className="site-footer"><span>BruinBet · For Bruins, by Bruins.</span><span>Virtual coins. No cash value.</span></footer>
     </div>
   )
 }
@@ -35,21 +34,23 @@ function AccountHome() {
   return (
     <main>
       <p className="eyebrow">YOUR CORNER OF CAMPUS</p>
-      <h1 className="page-title">Hey, {user.username}.</h1>
-      <p className="page-intro">Your account, your coins, your next call.</p>
+      <h1 className="page-title">{user.username} <span className="role-badge">{user.isAdmin === true ? 'ADMIN' : 'BRUIN'}</span></h1>
       <div className="account-grid">
         <section className="balance-card" aria-labelledby="balance-heading">
-          <div className="card-topline"><h2 id="balance-heading">Current balance</h2><span className="coin-icon" aria-hidden="true">B</span></div>
-          <p className="balance-number">{Number(user.balance).toLocaleString('en-US')}<span>B-Coins</span></p>
-          <p>Virtual coins for your campus predictions.</p>
+          <div className="card-topline"><h2 id="balance-heading">Current balance</h2></div>
+          <p className="balance-number">{Number(user.balance).toLocaleString('en-US')}<span className="coin-icon" aria-hidden="true">B</span></p>
+          <p>B-Coins are virtual and have no cash value.</p>
         </section>
         <section className="account-card" aria-labelledby="account-heading">
-          <div className="card-topline"><h2 id="account-heading">Account details</h2><span className="role-badge">{user.isAdmin === true ? 'Admin' : 'Bruin'}</span></div>
-          <dl><dt>Username</dt><dd>{user.username}</dd><dt>UCLA email</dt><dd>{user.email}</dd></dl>
+          <div className="card-topline"><h2 id="account-heading">Account details</h2></div>
+          <span className ="account-details">
+            <dl><dt>Username</dt><dd>{user.username}</dd><dt>UCLA email</dt><dd>{user.email}</dd></dl>
+            <span className="avatar avatar-large">{user.username?.charAt(0).toUpperCase() || 'B'}</span>
+          </span>
         </section>
       </div>
       <section className="next-call">
-        <div><p className="eyebrow">KEEP TRACK OF YOUR TAKES</p><h2>Every call has a story.</h2><p>See your picks and their results in one place.</p></div>
+        <h2>See all your bets and their results in one place.</h2>
         <Link className="button" to="/portfolio">View Portfolio <span aria-hidden="true">→</span></Link>
       </section>
     </main>

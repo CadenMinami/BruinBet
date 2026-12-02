@@ -10,7 +10,14 @@
 .story-copy h1 { font-size: clamp(44px, 4.8vw, 72px); letter-spacing: -.055em; margin-bottom: 24px; }
 .story-copy > p:not(.eyebrow) { color: #d0dfeb; font-size: 17px; max-width: 330px; }
 .coin-card { display: flex; align-items: center; gap: 16px; margin-top: 38px; border: 1px solid #ffffff28; border-radius: 13px; padding: 20px; max-width: 350px; background: #ffffff07; }
-.coin-icon { flex-shrink: 0; display: grid; place-items: center; border: 2px solid #d9a726; outline: 3px solid #ffd55d; background: var(--gold); border-radius: 50%; color: #765810; font-size: 24px; font-weight: 800; font-style: italic; width: 43px; height: 43px; }
+.coin-icon { flex-shrink: 0; display: grid; place-items: center; border: 2px solid #d9a726; outline: 3px solid #ffd55d; background: var(--gold); border-radius: 50%; width: 1.7em;
+  height: 1.7em;
+  font-size: 0.5em;
+  font-weight: 800;
+  color: #765810;
+  display:inline-grid;
+  vertical-align: 0.3em;
+  margin-left: 0.6em; }
 .coin-card strong { display: block; color: white; font-size: 19px; margin-bottom: 5px; }
 .coin-card div > span { color: #c6d9e9; font-size: 12px; }
 .story-footer { position: relative; z-index: 1; color: #b8cbdc; font-size: 12px; margin: 0; }
@@ -46,21 +53,21 @@
 .primary-nav a.active { color: var(--blue); border-bottom-color: var(--blue); }
 .header-account { display: flex; align-items: center; gap: 10px; }
 .header-balance { color: var(--muted); font-size: 12px; white-space: nowrap; }
-.avatar { display: grid; place-items: center; background: #e9f0f7; color: var(--navy); width: 32px; height: 32px; border-radius: 50%; font-size: 13px; font-weight: 700; }
+.avatar { display: grid; place-items: center; background: #7c9fbb; color: white; width: 32px; height: 32px; border-radius: 50%; font-size: 13px; font-weight: 700;}
 .text-button { padding: 8px 4px; background: transparent; color: var(--muted); font-size: 13px; white-space: nowrap; }
 .text-button:hover { background: transparent; color: var(--blue); }
 .app-content { width: 100%; max-width: 1100px; padding: 54px 24px 70px; margin: 0 auto; flex: 1; }
 .page-title { margin-bottom: 12px; overflow-wrap: anywhere; }
 .page-intro { color: var(--muted); margin-bottom: 32px; }
-.account-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.account-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 35px;}
 .balance-card, .account-card { padding: 30px; border-radius: 16px; border: 1px solid var(--border); background: white; min-width: 0; }
 .balance-card { background: var(--navy); color: white; border-color: var(--navy); }
-.card-topline { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 26px; }
+.card-topline { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 20px; }
 .card-topline h2 { font-size: 16px; letter-spacing: 0; margin: 0; }
-.balance-number { font-size: 52px; line-height: 1; letter-spacing: -.05em; font-weight: 750; margin-bottom: 18px; }
+.balance-number { font-size: 52px; line-height: 1; letter-spacing: -.05em; font-weight: 750; margin-bottom: 32px; }
 .balance-number span { font-size: 15px; letter-spacing: 0; font-weight: 500; margin-left: 12px; color: #c4d6e6; }
 .balance-card > p:last-child { font-size: 12px; color: #c4d6e6; margin: 0; }
-.role-badge { padding: 5px 10px; border-radius: 20px; color: var(--blue); background: #ecf3f9; font-size: 12px; font-weight: 700; }
+.role-badge { padding: 7px 15px; border-radius: 20px; color: var(--blue); background: #d0dbe6; font-size: 20px; font-weight: 700; vertical-align: 0.3em; margin-left: 8px;}
 .account-card dl { margin: 0; }
 .account-card dt { color: var(--muted); font-size: 12px; margin-bottom: 7px; }
 .account-card dd { margin: 0 0 20px; font-size: 15px; overflow-wrap: anywhere; }
@@ -69,7 +76,7 @@
 .next-call .eyebrow { color: #82661c; margin-bottom: 10px; }
 .next-call h2 { margin-bottom: 10px; }
 .next-call p:last-child { margin: 0; font-size: 14px; color: var(--muted); }
-.next-call .button { white-space: nowrap; }
+.next-call .button { white-space: nowrap; border-radius: 15px;}
 .site-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; max-width: 1100px; width: 100%; padding: 24px; margin: auto auto 0; color: var(--muted); font-size: 11px; border-top: 1px solid var(--border); }
 .admin-create { max-width: 700px; }
 .admin-create > h1, .portfolio > h1 { font-size: 34px; }
@@ -93,3 +100,5 @@
   .next-call { flex-direction: column; align-items: flex-start; padding: 24px; }
   .next-call .button { width: 100%; }
 }
+.account-details { display: flex; align-items: center; justify-content: space-between;}
+.avatar.avatar-large { width: 100px; height: 100px; font-size: 50px; margin-right: 10px; }

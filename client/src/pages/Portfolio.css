@@ -30,11 +30,15 @@
   padding-left: 10px;
 }
 
+.bet-count {
+  font-size: 13px;
+}
+
 .balance-number .coin-icon {
-  width: 1.3em;
-  height: 1.3em;
+  width: 1.7em;
+  height: 1.7em;
   font-size: 0.5em;
-  font-weight: 700;
+  font-weight: 800;
   color: #765810;
   display:inline-grid;
   vertical-align: 0.3em;

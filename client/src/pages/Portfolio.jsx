@@ -39,12 +39,14 @@ function Portfolio() {
   const totalSpentOnClosed = closedBets.reduce((sum, bet) => sum + bet.amount, 0)
   const netProfit = totalWinnings - totalSpentOnClosed
 
-  const summaryLabel  = tab === 'open' ? "IN OPEN BETS"  : "IN NET PROFITS"
+  const summaryLabel  = tab === 'open' ? "IN OPEN BETS"  : "IN RETURNS"
   const summaryAmount = tab === 'open' ? totalInBets : netProfit
 
   return (
     <div className="portfolio">
       <h1>Portfolio</h1>
+
+      {/* <p className = "eyebrow bet-count">OPEN {openBets.length} · CLOSED {closedBets.length}</p> */}
 
       <div className="bet-tabs">
         <button type="button" className={tab === 'open' ? 'bet-tab active' : 'bet-tab'} onClick={() => setTab('open')}>
