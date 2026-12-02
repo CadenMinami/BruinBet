@@ -1,6 +1,12 @@
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 
+const TOKEN_OPTIONS = {
+  algorithms: ["HS256"],
+  issuer: "bruinbet-api",
+  audience: "bruinbet-client",
+};
+
 export async function requireAuth(req, res, next) {
   const authorization = req.get("Authorization") ?? "";
   const match = authorization.match(/^Bearer\s+(\S+)$/i);
@@ -16,11 +22,7 @@ export async function requireAuth(req, res, next) {
 
   let payload;
   try {
-    payload = jwt.verify(match[1], jwtSecret, {
-      algorithms: ["HS256"],
-      issuer: "bruinbet-api",
-      audience: "bruinbet-client",
-    });
+    payload = jwt.verify(match[1], jwtSecret, TOKEN_OPTIONS);
   } catch {
     return res.status(401).json({ error: "Invalid or expired token." });
   }
@@ -52,10 +54,24 @@ export async function requireAuth(req, res, next) {
   return next();
 }
 
-// public routes that show a bit more if you're logged in
-export function optionalAuth(req, res, next) {
-  if (!req.get("Authorization")) return next();
-  return requireAuth(req, res, next);
+// public routes that show a bit more if you're logged in.
+// a bad or old token just means you get the guest view, not a 401
+export async function optionalAuth(req, res, next) {
+  const match = (req.get("Authorization") ?? "").match(/^Bearer\s+(\S+)$/i);
+  const jwtSecret = process.env.JWT_SECRET;
+  if (!match || !jwtSecret) return next();
+
+  try {
+    const payload = jwt.verify(match[1], jwtSecret, TOKEN_OPTIONS);
+    const user = await User.findById(payload.sub).select("_id username email balance isAdmin");
+    if (user) {
+      req.user = user;
+      req.userId = user._id.toString();
+    }
+  } catch {
+    // guest
+  }
+  return next();
 }
 
 export function requireAdmin(req, res, next) {
