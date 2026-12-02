@@ -1,0 +1,116 @@
+.market-filters {
+    display: flex;
+    gap: 8px;
+    margin: 16px 0;
+}
+
+.market-filters input {
+    flex: 1;
+    padding: 8px;
+}
+
+.market-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+}
+
+.market-card {
+    display: block;
+    padding: 16px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: white;
+    color: inherit;
+    text-decoration: none;
+}
+
+.market-card:hover {
+    border-color: #2774ae;
+}
+
+.market-card h2 {
+    margin: 6px 0;
+    font-size: 1.1em;
+}
+
+.market-category {
+    font-size: 0.8em;
+    font-weight: bold;
+    color: #2774ae;
+    text-transform: uppercase;
+}
+
+.market-outcomes,
+.market-closes {
+    margin: 4px 0;
+    color: #555;
+    font-size: 0.9em;
+}
+
+.outcome-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0;
+}
+
+.outcome-option {
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+}
+
+.outcome-option.selected {
+    border-color: #2774ae;
+    background: #e8f1f8;
+}
+
+.outcome-option:disabled {
+    cursor: default;
+    opacity: 0.7;
+}
+
+.bet-slip,
+.settle-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 360px;
+    padding: 16px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: white;
+    margin: 16px 0;
+}
+
+.bet-slip label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.settle-panel {
+    border-color: #ffd100;
+}
+
+.settle-confirm {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.fine-print {
+    font-size: 0.8em;
+    color: #777;
+}
+
+.success {
+    color: #17642f;
+}

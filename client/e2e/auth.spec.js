@@ -4,8 +4,18 @@ const credentials = { email: 'bruin_test@ucla.edu', password: 'DemoOnly123!' }
 const regularUser = { id: 'aaaaaaaaaaaaaaaaaaaaaaaa', username: 'bruin_test', email: credentials.email, balance: 1000, isAdmin: false }
 const token = (seconds = 3600) => ['header', Buffer.from(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + seconds, sub: regularUser.id })).toString('base64url'), 'test-signature'].join('.')
 
+const sampleMarket = {
+  _id: 'bbbbbbbbbbbbbbbbbbbbbbbb',
+  question: 'Will De Neve serve chicken tenders at dinner tonight?',
+  category: 'Dining',
+  outcomes: [{ label: 'Yes', odds: 2 }, { label: 'No', odds: 2 }],
+  closesAt: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+  status: 'open',
+  winningOutcome: null,
+}
+
 async function api(page, overrides = {}) {
-  const state = { user: { ...regularUser }, token: token(), meStatus: 200, signupStatus: 201, signupToken: false, loginStatus: 200, betsStatus: 200, ...overrides }
+  const state = { user: { ...regularUser }, token: token(), meStatus: 200, signupStatus: 201, signupToken: false, loginStatus: 200, betsStatus: 200, markets: [sampleMarket], ...overrides }
   const calls = []
   await page.context().route('**/api/**', async (route) => {
     const request = route.request()
@@ -30,6 +40,9 @@ async function api(page, overrides = {}) {
     } else if (path === '/api/users/me/bets') {
       status = state.betsStatus
       data = status === 200 ? { bets: [] } : { error: 'Unavailable' }
+    } else if (path === '/api/markets' && request.method() === 'GET') {
+      // fake market list. POST still falls thru to 501 for the admin form test
+      data = { markets: state.markets }
     } else {
       status = 501
       data = { todo: true }
@@ -52,14 +65,16 @@ async function signup(page) {
   await page.getByLabel('Confirm password').fill(credentials.password)
 }
 
-test('the existing markets home remains public', async ({ page }) => {
+test('signed-out visitors can browse markets', async ({ page }) => {
   const { calls } = await api(page)
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Markets', exact: true })).toBeVisible()
-  await expect(page.getByText('Markets list coming next.', { exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: /De Neve serve chicken tenders/ })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Log in', exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Account', exact: true })).toHaveCount(0)
-  expect(calls).toHaveLength(0)
+  // signed out = only the markets list gets fetched, no token sent
+  expect(calls.map((c) => c.path)).toEqual(['/api/markets'])
+  expect(calls[0].authorization).toBeUndefined()
 })
 
 test('login returns to a protected destination, restores on refresh, and logs out', async ({ page }) => {
@@ -209,7 +224,7 @@ test('admin form uses the current database role and the shared API', async ({ pa
   await page.getByLabel('Closes at').fill('2099-12-31T18:00')
   await page.getByRole('button', { name: 'Create market', exact: true }).click()
   await expect(page.getByRole('alert')).toContainText('This feature is not available yet')
-  expect(calls.find((call) => call.path === '/api/markets').authorization).toBe('Bearer ' + state.token)
+  expect(calls.find((call) => call.path === '/api/markets' && call.method === 'POST').authorization).toBe('Bearer ' + state.token)
   state.user.isAdmin = false
   await page.reload()
   await expect(page.getByRole('heading', { name: 'This page is for admins.' })).toBeVisible()
