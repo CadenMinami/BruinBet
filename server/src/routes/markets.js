@@ -32,6 +32,16 @@ router.get("/", async (req, res) => {
     const markets = await Market.find(filter).sort({ closesAt: 1 });
     res.json({ markets });
 });
+
+// closed but not settled yet, admins only
+router.get("/needs-settling", requireAuth, requireAdmin, async (req, res) => {
+    const markets = await Market.find({
+        status: "open",
+        closesAt: { $lte: new Date() },
+    }).sort({ closesAt: 1 });
+
+    res.json({ markets });
+});
 // One market by id, any status, so closed markets can still be settled
 router.get("/:id", async (req, res) => {
     if (!mongoose.isValidObjectId(req.params.id)) {

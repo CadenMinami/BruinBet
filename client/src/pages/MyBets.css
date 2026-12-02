@@ -33,3 +33,15 @@
   padding: 8px;
   border-bottom: 1px solid #ddd;
 }
+
+.outcome-option {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  background: white;
+  color: #1a1a1a;
+  cursor: pointer;
+}
