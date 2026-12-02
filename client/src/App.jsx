@@ -11,11 +11,12 @@ import MyBets from './pages/MyBets.jsx'
 import './App.css'
 import Markets from './pages/Markets.jsx'
 import MarketDetail from './pages/MarketDetail.jsx'
+import Leaderboard from './pages/Leaderboard.jsx'
 
 function PageTitle() {
   const { pathname } = useLocation()
   useEffect(() => {
-    const titles = { '/': 'Markets', '/account': 'Your account', '/login': 'Log in', '/signup': 'Create account', '/my-bets': 'My bets', '/admin/create': 'Create a market' }
+    const titles = { '/': 'Markets', '/account': 'Your account', '/login': 'Log in', '/signup': 'Create account', '/my-bets': 'My bets', '/leaderboard': 'Leaderboard', '/admin/create': 'Create a market' }
     const title = pathname.startsWith('/markets/') ? 'Market' : titles[pathname] || 'Page not found'
     document.title = title + ' | BruinBet'
   }, [pathname])
@@ -74,6 +75,7 @@ export default function App() {
           <Route element={<AppLayout />}>
             <Route index element={<Markets />} />
             <Route path="/markets/:id" element={<MarketDetail />} />
+            <Route path="/leaderboard" element={<Leaderboard />} />
             <Route element={<RequireAuth />}>
               <Route path="/account" element={<AccountHome />} />
               <Route path="/my-bets" element={<main><MyBets /></main>} />

@@ -52,6 +52,12 @@ export async function requireAuth(req, res, next) {
   return next();
 }
 
+// public routes that show a bit more if you're logged in
+export function optionalAuth(req, res, next) {
+  if (!req.get("Authorization")) return next();
+  return requireAuth(req, res, next);
+}
+
 export function requireAdmin(req, res, next) {
   if (!req.user) {
     return res.status(401).json({ error: "Authentication is required." });
