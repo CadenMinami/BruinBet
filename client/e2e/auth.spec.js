@@ -64,18 +64,18 @@ test('the existing markets home remains public', async ({ page }) => {
 
 test('login returns to a protected destination, restores on refresh, and logs out', async ({ page }) => {
   await api(page)
-  await page.goto('/my-bets')
+  await page.goto('/portfolio')
   await expect(page).toHaveURL(/\/login$/)
   await login(page)
-  await expect(page).toHaveURL(/\/my-bets$/)
+  await expect(page).toHaveURL(/\/portfolio$/)
   await expect(page.getByText('No bets yet. Go pick a market!')).toBeVisible()
   await page.reload()
   await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible()
   // Put a protected page in browser history before testing Back after logout.
   await page.getByRole('link', { name: 'Account', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Hey, bruin_test.' })).toBeVisible()
-  await page.getByRole('link', { name: 'My bets', exact: true }).click()
-  await expect(page).toHaveURL(/\/my-bets$/)
+  await page.getByRole('link', { name: 'Portfolio', exact: true }).click()
+  await expect(page).toHaveURL(/\/portfolio$/)
   await page.getByRole('button', { name: 'Log out' }).click()
   await expect(page).toHaveURL(/\/login$/)
   expect(await page.evaluate(() => localStorage.getItem('token'))).toBeNull()
@@ -185,7 +185,7 @@ test('protected API 401 redirects an existing session to login', async ({ page }
   await api(page, { betsStatus: 401 })
   await page.goto('/login')
   await login(page)
-  await page.getByRole('link', { name: 'My bets', exact: true }).click()
+  await page.getByRole('link', { name: 'Portfolio', exact: true }).click()
   await expect(page).toHaveURL(/\/login$/)
   await expect(page.getByRole('status')).toContainText('Your session expired')
 })
@@ -252,9 +252,9 @@ test('mobile forms fit the viewport and expose password visibility controls', as
   await expect(page.getByRole('heading', { name: 'Welcome back, Bruin.' })).toBeVisible()
 })
 
-test('unavailable My Bets API shows a friendly message instead of fake data', async ({ page }) => {
+test('unavailable Portfolio API shows a friendly message instead of fake data', async ({ page }) => {
   await api(page, { betsStatus: 501 })
-  await page.goto('/my-bets')
+  await page.goto('/portfolio')
   await login(page)
   await expect(page.getByRole('alert')).toContainText('This feature is not available yet')
 })

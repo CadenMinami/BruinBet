@@ -7,13 +7,13 @@ import Nav from './components/Nav.jsx'
 import Login from './pages/Login.jsx'
 import Signup from './pages/Signup.jsx'
 import AdminCreate from './pages/AdminCreate.jsx'
-import MyBets from './pages/MyBets.jsx'
+import Portfolio from './pages/Portfolio.jsx'
 import './App.css'
 
 function PageTitle() {
   const { pathname } = useLocation()
   useEffect(() => {
-    const titles = { '/': 'Markets', '/account': 'Your account', '/login': 'Log in', '/signup': 'Create account', '/my-bets': 'My bets', '/admin/create': 'Create a market' }
+    const titles = { '/': 'Markets', '/account': 'Your account', '/login': 'Log in', '/signup': 'Create account', '/portfolio': 'Portfolio', '/admin/create': 'Create a market' }
     document.title = (titles[pathname] || 'Page not found') + ' | BruinBet'
   }, [pathname])
   return null
@@ -50,7 +50,7 @@ function AccountHome() {
       </div>
       <section className="next-call">
         <div><p className="eyebrow">KEEP TRACK OF YOUR TAKES</p><h2>Every call has a story.</h2><p>See your picks and their results in one place.</p></div>
-        <Link className="button" to="/my-bets">View my bets <span aria-hidden="true">→</span></Link>
+        <Link className="button" to="/portfolio">View Portfolio <span aria-hidden="true">→</span></Link>
       </section>
     </main>
   )
@@ -72,7 +72,7 @@ export default function App() {
             <Route index element={<main><h1>Markets</h1><p>Markets list coming next.</p></main>} />
             <Route element={<RequireAuth />}>
               <Route path="/account" element={<AccountHome />} />
-              <Route path="/my-bets" element={<main><MyBets /></main>} />
+              <Route path="/portfolio" element={<main><Portfolio /></main>} />
               <Route element={<RequireAuth admin />}>
                 <Route path="/admin/create" element={<main><AdminCreate /></main>} />
               </Route>

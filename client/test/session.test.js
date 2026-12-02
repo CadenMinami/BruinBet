@@ -29,7 +29,7 @@ test('return destinations stay inside the app and avoid auth-page loops', () => 
   for (const path of [undefined, 'https://example.com', '//example.com', '/\\example.com', '/login', '/signup?next=/']) {
     assert.equal(safeReturnPath(path), '/account')
   }
-  assert.equal(safeReturnPath('/my-bets?result=won'), '/my-bets?result=won')
+  assert.equal(safeReturnPath('/portfolio?result=won'), '/portfolio?result=won')
   assert.equal(safeReturnPath('/'), '/')
 })
 

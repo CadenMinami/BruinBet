@@ -11,7 +11,7 @@ export default function Nav() {
         <NavLink to="/" end>Markets</NavLink>
         {user && <>
           <NavLink to="/account">Account</NavLink>
-          <NavLink to="/my-bets">My bets</NavLink>
+          <NavLink to="/portfolio">Portfolio</NavLink>
         </>}
         {user?.isAdmin === true && <NavLink to="/admin/create">Create market</NavLink>}
       </nav>

@@ -71,10 +71,8 @@
 .next-call p:last-child { margin: 0; font-size: 14px; color: var(--muted); }
 .next-call .button { white-space: nowrap; }
 .site-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; max-width: 1100px; width: 100%; padding: 24px; margin: auto auto 0; color: var(--muted); font-size: 11px; border-top: 1px solid var(--border); }
-.my-bets { overflow-x: auto; }
-.my-bets table { min-width: 600px; margin-top: 24px; background: white; }
 .admin-create { max-width: 700px; }
-.admin-create > h1, .my-bets > h1 { font-size: 34px; }
+.admin-create > h1, .portfolio > h1 { font-size: 34px; }
 .skip-link { position: absolute; top: -100px; left: 12px; padding: 12px; background: white; z-index: 10; }
 .skip-link:focus { top: 10px; }
 @media (max-width: 900px) { .auth-story { padding: 32px; } .coin-card { padding: 16px; } .site-header { gap: 24px; } }

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { apiRequest } from '../api.js'
-import './MyBets.css'
+import './Portfolio.css'
 
-function MyBets() {
+function Portfolio() {
   const [bets, setBets] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -28,32 +28,32 @@ function MyBets() {
   if (error) return <p className="error" role="alert">{error}</p>
   if (bets.length === 0) return <p>No bets yet. Go pick a market!</p>
 
+  const openBets = bets.filter((bet) => bet.result == 'pending')
+
+  const totalInBets =  openBets.reduce((sum, bet) => sum + bet.amount, 0)
+
   return (
-    <div className="my-bets">
-      <h1>My Bets</h1>
-      <p>Bets are final. The odds and payout are locked in when you place the bet.</p>
-      <table>
-        <thead>
-          <tr>
-            <th>Market</th>
-            <th>My pick</th>
-            <th>Bet</th>
-            <th>Odds</th>
-            <th>Payout</th>
-            <th>Result</th>
-          </tr>
-        </thead>
-        <tbody>
-          {bets.map((bet) => (
-            <BetRow key={bet._id} bet={bet} />
-          ))}
-        </tbody>
-      </table>
+    <div className="portfolio">
+      <h1>Portfolio</h1>
+
+      <section className="portfolio-summary">
+        <p className="balance-number">
+          {Number(totalInBets).toLocaleString('en-US')}
+          <span className="coin-icon" aria-hidden="true">B</span>
+        </p>
+        <p className="eyebrow">IN OPEN BETS</p>
+      </section>
+
+      <div className="bet-list">
+        {bets.map((bet) => (
+          <BetCard key={bet._id} bet={bet} />
+        ))}
+      </div>
     </div>
   )
 }
 
-function BetRow({ bet }) {
+function BetCard({ bet }) {
   // bet.market is the whole market if the server populates it, otherwise just the id
   const market = typeof bet.market === 'object' && bet.market !== null ? bet.market : null
   const question = market ? market.question : 'Market ' + bet.market
@@ -61,23 +61,35 @@ function BetRow({ bet }) {
     market && market.outcomes[bet.outcomeIndex]
       ? market.outcomes[bet.outcomeIndex].label
       : 'Outcome ' + (bet.outcomeIndex + 1)
+  
+  const chance = Math.round(1 / bet.odds * 100)
 
-  let payoutText = bet.potentialPayout + ' (if it wins)'
+  let payoutText = 'Pays ' + bet.potentialPayout + ' B-Coins'
   if (bet.result === 'won') payoutText = '+' + bet.potentialPayout
   if (bet.result === 'lost') payoutText = '0'
 
   return (
-    <tr>
-      <td>{question}</td>
-      <td>{pick}</td>
-      <td>{bet.amount}</td>
-      <td>{bet.odds}</td>
-      <td>{payoutText}</td>
-      <td>
+    <article className="bet-card">
+      <div className="bet-card-header">
+        <h2>{question}</h2>
         <span className={'badge badge-' + bet.result}>{bet.result}</span>
-      </td>
-    </tr>
+      </div>
+
+      <hr></hr>
+
+      <div className="bet-card-body">
+        <div>
+          <p className="bet-pick">{pick}</p>
+          <p>Bet {bet.amount} B-Coins</p>
+        </div>
+        <div className = "bet-payout-details">
+          <p className="bet-odds">{chance}% chance</p>
+          <p className="bet-payout">{payoutText}</p>
+        </div>
+        
+      </div>
+    </article>
   )
 }
 
-export default MyBets
+export default Portfolio
