@@ -7,7 +7,6 @@ import { settleMarket } from "../services/settlement.js";
 import { placeBet } from "../services/betting.js"
 
 const router = Router();
-const todo = (req, res) => res.status(501).json({ todo: true });
 const CATEGORIES = Market.schema.path("category").enumValues;
 
 // open markets, closing soonest first. optional ?q= and ?category=
