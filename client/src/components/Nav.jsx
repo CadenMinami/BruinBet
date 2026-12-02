@@ -9,6 +9,7 @@ export default function Nav() {
       <Link to="/" className="brand"><span className="brand-mark">B</span> BruinBet<span className="brand-dot">.</span></Link>
       <nav className="primary-nav" aria-label="Main navigation">
         <NavLink to="/" end>Markets</NavLink>
+        <NavLink to="/leaderboard">Leaderboard</NavLink>
         {user && <>
           <NavLink to="/account">Account</NavLink>
           <NavLink to="/my-bets">My bets</NavLink>

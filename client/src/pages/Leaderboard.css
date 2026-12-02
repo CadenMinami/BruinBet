@@ -1,0 +1,51 @@
+.leaderboard {
+  max-width: 720px;
+}
+
+.leaderboard-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.leaderboard table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+.leaderboard th,
+.leaderboard td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.leaderboard th {
+  color: var(--muted);
+  font-size: 0.85em;
+}
+
+.leaderboard .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.leaderboard tr.is-me {
+  background: #e8f1f8;
+  font-weight: 650;
+}
+
+.leaderboard tfoot tr {
+  border-top: 2px dashed var(--border);
+}
+
+.you-tag {
+  margin-left: 8px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--gold);
+  color: #765810;
+  font-size: 0.75em;
+  text-transform: uppercase;
+}
