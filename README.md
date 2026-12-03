@@ -1,5 +1,37 @@
 # BruinBet
-A betting platform on UCLA events and activities with digital in game curency
+
+BruinBet is a betting app for UCLA-related events. Users make predictions with virtual B-Coins, with no real money involved. Browse and search open markets, view your balance and stats on Account, and track your bets in Portfolio.
+
+## Run locally
+
+You’ll need Node.js, npm, and access to a MongoDB development database. The install commands were verified with Node.js 26.0.0 and npm 11.12.1. To place or settle bets, use a MongoDB deployment that supports transactions, such as an Atlas replica set.
+
+From the BruinBet folder, install the server and client dependencies:
+
+```sh
+npm ci --prefix server
+npm ci --prefix client
+```
+
+Use [`server/.env.example`](server/.env.example) to create `server/.env`. Set `MONGODB_URI` to your development database connection string, set `JWT_SECRET` to a private signing secret of at least 32 bytes, and use `PORT=4000`. Keep `server/.env` out of Git.
+
+Start the backend in one Terminal tab:
+
+```sh
+npm run dev --prefix server
+```
+
+From the same BruinBet folder, start the frontend in another tab:
+
+```sh
+npm run dev --prefix client
+```
+
+Open the URL printed by Vite, usually [http://localhost:5173](http://localhost:5173). If that port is already in use, Vite may pick another one. Open **Markets** to check that the frontend can reach the backend. If the database has no open markets, the page shows an empty list.
+
+Verified from a fresh clone: both installs succeeded, both servers started, and the Markets API responded through the frontend. Vite used port `5174` because `5173` was already in use.
+
+For test commands and more frontend details, see the [frontend README](client/README.md).
 
 # Architecture
 
@@ -160,7 +192,6 @@ sequenceDiagram
     end
 ```
 <!--[gen ai use] end -->
-
 
 # Demo
 
