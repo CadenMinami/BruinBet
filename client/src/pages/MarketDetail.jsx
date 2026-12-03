@@ -53,7 +53,7 @@ export default function MarketDetail() {
     const closed = market.status !== 'open' || new Date(market.closesAt) <= new Date()
     const amountNum = Number(amount)
     const odds = pick === null ? null : market.outcomes[pick].odds
-    const payout = odds && amountNum > 0 ? amountNum * odds : null
+    const payout = odds && amountNum > 0 ? Math.round(amountNum * odds) : null
 
     async function placeBet(e) {
         e.preventDefault()
@@ -98,7 +98,7 @@ export default function MarketDetail() {
             setBalanceNote(`Your new balance is ${data.balance} B-Coins. The top bar didn't update, so refresh the page to sync it.`)
         }
         // [GenAI Use] LLM Response End
-    // [GenAI Use] LLM Response Start
+        // [GenAI Use] LLM Response Start
     }
 
     // [GenAI Use] Prompt: I want to graphically display the odds as bars (like on the all Markets page) and include the odds as percentages, and have a panel to the right where you can place a bet, like Kalshi. 

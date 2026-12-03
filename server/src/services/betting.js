@@ -49,7 +49,7 @@ export async function placeBet(userId, marketId, outcomeIndex, amount) {
                         outcomeIndex,
                         amount,
                         odds: outcome.odds,
-                        potentialPayout: amount * outcome.odds,
+                        potentialPayout: Math.round(amount * outcome.odds),
                     },
                 ],
                 { session }
