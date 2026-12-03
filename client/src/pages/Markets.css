@@ -1,3 +1,6 @@
+/* [GenAI Use] Prompt: How can I style the market cards and give both panels a shared layout? */
+/* [GenAI Use] Evaluation: I learned to share one layout rule and give just the admin panel a gold border. */
+/* [GenAI Use] LLM Response Start */
 .market-filters {
     display: flex;
     gap: 8px;
@@ -114,3 +117,4 @@
 .success {
     color: #17642f;
 }
+/* [GenAI Use] LLM Response End */

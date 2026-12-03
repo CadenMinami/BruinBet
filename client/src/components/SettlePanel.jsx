@@ -1,3 +1,7 @@
+// [GenAI use] prompt: "I already have the settle endpoint working. I'm building the admin panel for it now. I want the admin to pick the winner, see which outcome they're about to settle on, and confirm before anything gets sent. One thing I'm unsure about: if I pick 'Yes', click Settle, and then change my pick to 'No', how do I make sure I have to confirm again? Can you show me how to handle that in React and then display how many winning bets got paid?"
+//[GenAI use] Evaluation: Initially I believed that keeping track of which outcome the admin picked was enough, but the part I needed help on was figureing out when that pick was actually confirmed. The example that helped me was clicking yes, then settle and then later switiching to no. 
+//Changing the dropdown clears the confirmation, so when I have to confirm no before the page sents it. I now understadn why the winner and confirmation are separated, one is for telling me im asked to confirm and the other tells me what is selected. 
+// [GenAI Use] LLM Response Start
 import { useState } from 'react'
 import { api } from '../api.js'
 
@@ -79,3 +83,4 @@ export default function SettlePanel({ market, onSettled }) {
         </section>
     )
 }
+// [GenAI Use] LLM Response End

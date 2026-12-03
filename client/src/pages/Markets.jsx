@@ -1,7 +1,9 @@
+// [GenAI Use] LLM Response Start
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api.js'
 import './Markets.css'
+// [GenAI Use] LLM Response End
 import { useAuth } from '../AuthContext.jsx'
 const CATEGORIES = ['D1 Sports', 'IM Sports', 'Dining', 'Campus', 'Other']
 
@@ -27,7 +29,11 @@ export default function Markets() {
             .then((data) => setToSettle(data.markets))
             .catch(() => setToSettle([]))
     }, [user])
-
+    // [GenAI use] Prompt: "I have the backend search working already. If I give /api/markets a keyword or category, it gives me the right markets back. I'm working on the React page now. How do I hook up the search box and dropdown so they work together? Also, say I type 'd' and then keep typing 'dining'. What happens if the results for 'd' come back last? Can you show me how to handle that and explain that part?"
+    // [GenAI Use] Eval: At first I thought that I could jsut fetch the markets again every time someone typed, and the part I needed help on was determing what happens if the two searches are going at the same time. 
+    // What helped me understand the AI's answer was looking through the timer and the cancelled flag separately. If i kept typing before the 250 ms the older timer gets cleared.
+    //If the search for 'd' aready went out, clearing the timer was too late. thats where the flag came in, it keeps the older result from replacing the dining. 
+    // [GenAI Use] LLM Response Start
     useEffect(() => {
         let cancelled = false
         // wait a sec after typing so we dont hit the api every keystroke
@@ -57,6 +63,7 @@ export default function Markets() {
     return (
         <main>
             <h1 className="page-title">Markets</h1>
+            {/* [GenAI Use] LLM Response End */}
             {toSettle.length > 0 && (
                 <section className="settle-panel">
                     <h2>Needs settling ({toSettle.length})</h2>
@@ -69,6 +76,7 @@ export default function Markets() {
                     </ul>
                 </section>
             )}
+            {/* [GenAI Use] LLM Response Start */}
             <div className="market-filters">
                 <input
                     type="search"
@@ -106,3 +114,4 @@ export default function Markets() {
         </main>
     )
 }
+// [GenAI Use] LLM Response End

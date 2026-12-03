@@ -12,6 +12,12 @@ const CATEGORIES = Market.schema.path("category").enumValues;
 
 // open markets, closing soonest first. optional ?q= and ?category=
 router.get("/", async (req, res) => {
+
+    // [GenAI use] Prompt: "I am working on the GET /api/ markets route for the project using Javascript. Right now it lists open marekts, sorted by which one closes first. I want to add search and filtering, and I am trying to build the query. I want users to be able to search by a keyword and pick a category or use both together. If they leave both blankthey should still see the same list. For now the ketword searches I want lower and upper case to match and i want to have a search like '10+' be tretated literally. I already have allwoed categories in CATEGORIES. Can you show me how to build the filter inside the handler and pass to Market.find()? then walk me through what the query looks like and explain how it works?"
+    // [GenAI use] Evaluation: I started with a query that could list open markets, the part I needed help with was how to keep that behavior when: a keyword, category or both is entered. The AI helped me see that I could build a filter and add to it as I checked each of the inputs. 
+    // The example that help me understand was searching for "30+" and choosing the "D1 sports". The filter starts by requiring the market to be open and its closing time in the future, the search adds a condition on the question, and the category adds a condition on the same filter. That means a market has to meet all 3 reqs. 
+    // I also learened why the code escapes the keyword, in a regex the plus sign means the zero can repeat, so it could match 300 points espacing the plus makes the search look for anything 30+.""
+    // [GenAI Use] LLM Response Start
     const filter = { status: "open", closesAt: { $gt: new Date() } };
 
     const q = typeof req.query.q === "string" ? req.query.q.trim() : "";
@@ -30,6 +36,7 @@ router.get("/", async (req, res) => {
     }
 
     const markets = await Market.find(filter).sort({ closesAt: 1 });
+    // [GenAI Use] LLM Response End
     res.json({ markets });
 });
 
