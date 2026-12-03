@@ -45,7 +45,7 @@
   margin-left: 0.6em;
 }
 
-.bet-list { /* TODO: column flexbox + gap */ 
+.bet-list {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -60,6 +60,7 @@
 }
 
 .bet-card:hover {
+  border-color: #6694b8;
   box-shadow: 0 2px 10px rgba(20, 56, 87, 0.3);
 }
 

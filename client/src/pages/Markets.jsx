@@ -78,6 +78,12 @@ export default function Markets() {
             )}
             {/* [GenAI Use] LLM Response Start */}
             <div className="market-filters">
+                <select aria-label="Filter by category" value={category} onChange={(e) => setCategory(e.target.value)}>
+                    <option value="">All categories</option>
+                    {CATEGORIES.map((c) => (
+                        <option key={c} value={c}>{c}</option>
+                    ))}
+                </select>
                 <input
                     type="search"
                     placeholder="Search markets"
@@ -85,12 +91,6 @@ export default function Markets() {
                     value={q}
                     onChange={(e) => setQ(e.target.value)}
                 />
-                <select aria-label="Filter by category" value={category} onChange={(e) => setCategory(e.target.value)}>
-                    <option value="">All categories</option>
-                    {CATEGORIES.map((c) => (
-                        <option key={c} value={c}>{c}</option>
-                    ))}
-                </select>
             </div>
 
             {loading && <p>Loading markets...</p>}
@@ -103,9 +103,26 @@ export default function Markets() {
                         <Link to={`/markets/${market._id}`} className="market-card">
                             <span className="market-category">{market.category}</span>
                             <h2>{market.question}</h2>
-                            <p className="market-outcomes">
-                                {market.outcomes.map((o) => `${o.label} (${o.odds}x)`).join(' · ')}
-                            </p>
+                            {/* [GenAI Use] Prompt: I want to display the odds as percentage bars, such that their lengths are proportionate to their percentage change. For example, a 50% chance would have a bar that is half the max length. */}
+                            {/* [GenAI Use] Reflection: I learned how to create a graphical display with just React and CSS that adjusts based on the chance calculation. There's a lot of nested CSS grids / flexboxes; I think in order to figure them out myself, it might be helpful to draw a diagram on paper. */}
+                            {/* [GenAI Use] LLM Response Start */}
+                            <ul className="outcome-bars">        
+                            {market.outcomes.map((o) => {
+                                const chance = Math.round(1 / o.odds * 100)
+                                return (
+                                <li className="outcome-bar-item" key={o.label}>
+                                    <div className="outcome-bar-label">
+                                    <span>{o.label}</span>
+                                    <span>{chance}%</span>
+                                    </div>
+                                    <div className="outcome-bar-track" aria-hidden="true">
+                                    <div className="outcome-bar-fill" style={{ width: `${chance}%` }} />
+                                    </div>
+                                </li>
+                                )
+                            })}
+                            </ul>
+                            {/* [GenAI Use] LLM Response End */}
                             <p className="market-closes">Closes {new Date(market.closesAt).toLocaleString()}</p>
                         </Link>
                     </li>

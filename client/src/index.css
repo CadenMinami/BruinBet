@@ -35,3 +35,14 @@ p { line-height: 1.6; }
 .button-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
 .error, .form-error { color: #a42a35; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+/* [GenAI Use] Prompt: The dropdown arrow is too close to the right side of the select container. How can I shift it slightly to the left? */
+/* [GenAI Use] Evaluation: I initially tried to use padding and other CSS tools I already knew to move it, but none of these actually affect the dropdown arrow. I learned to use an existing SVG to replace the native arrow entirely. */
+/* [GenAI Use] LLM Response Start */
+select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23627286' stroke-width='2'/%3E%3C/svg%3E");
+  background-position: right 16px center;
+  background-repeat: no-repeat;
+  padding-right: 15px;
+}
+/* [GenAI Use] LLM Response End */
