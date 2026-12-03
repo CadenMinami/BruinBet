@@ -192,3 +192,67 @@ sequenceDiagram
     end
 ```
 <!--[gen ai use] end -->
+
+# Demo
+
+<!-- [GenAI Use] Demo script was ai generated, all information is relevant. -->
+
+One full loop in about 5 minutes: log in, bet, comment, the market closes, the admin settles, balances update.
+It's the bet, close and settle flow from the sequence diagrams above.
+
+### Before the demo (~5 min before)
+
+1. In `server/.env`, change the db name in `MONGODB_URI` to `bruinbet_demo`. The seed wipes whatever db it points to, so only use this one for the demo.
+2. Start the server and the client in two terminals:
+   ```
+   cd server
+   npm run dev
+   ```
+   ```
+   cd client
+   npm run dev
+   ```
+3. Reseed so everyone is back at 1000 and the demo markets are fresh:
+   ```
+   cd server
+   npm run seed -- 5
+   ```
+   The number is how many minutes until the two demo markets close (default is 10). For a shorter demo, use
+   `npm run seed -- 1` or `npm run seed -- 2`. Then open both browser windows before seeding and go straight to
+   step 1 after it, since nobody can bet once the market closes. Write down the closing time it prints.
+4. Open two browser windows: a normal one for the user and a private one for the admin. In the private one, log in as the admin.
+
+### Logins
+
+| Role | Email | Password |
+|---|---|---|
+| User | joebruin@ucla.edu | GoBruins2026 |
+| User | josiebruin@ucla.edu | GoBruins2026 |
+| Admin | bcoins.admin@ucla.edu | AdminBruin2026 |
+
+### Steps
+
+| # | Do this | You should see |
+|---|---|---|
+| 1 | Log in as **joebruin** | **1,000 B-Coins** in the nav |
+| 2 | Click **Markets**, pick **Dining** and search "De Neve" | The chicken tenders market |
+| 3 | Open it, pick **Yes**, enter **100** and click **Place bet** | "Payout if it wins: 200 B-Coins" before you click, then **900 B-Coins** |
+| 4 | At the bottom of the market, post "easy money on yes" | The comment with joebruin's name |
+| 5 | Click **Portfolio** | The bet under **OPEN** as **pending** |
+| 6 | *(Optional)* Log in as **josiebruin** and bet 100 on **No** | **900 B-Coins** |
+| 7 | After the closing time, refresh **Markets** | The market is gone from the open list, so no more bets |
+| 8 | Switch to the admin window (you can show **Create market** here too) | The market under **Needs settling** on the Markets page |
+| 9 | Click it, pick **Yes** as the winning outcome, click **Settle**, then **Yes, settle it** | "1 winning bet, 200 B-Coins paid out." |
+| 10 | Go back to joebruin and refresh | **1,100 B-Coins**, and the bet says **won** under **CLOSED** in Portfolio. josiebruin stays at **900** with **lost** |
+
+Logged-out visitors can read comments but get a "Log in" link instead of the comment box.
+
+<details>
+<summary><b>If something breaks</b></summary>
+
+- **Market closed before we bet:** reseed with a bigger number, like `npm run seed -- 10`, or use another market (the rest close in days).
+- **No settle panel, or the market isn't under Needs settling:** it hasn't closed yet. Wait until the closing time the seed printed.
+- **Balances are off from practice runs:** run `npm run seed` again. It resets everything.
+- If a part doesn't work, demo what does and say what's left. Don't fake it.
+
+</details>
