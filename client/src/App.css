@@ -72,6 +72,15 @@
 .account-card dt { color: var(--muted); font-size: 12px; margin-bottom: 7px; }
 .account-card dd { margin: 0 0 20px; font-size: 15px; overflow-wrap: anywhere; }
 .account-card dd:last-child { margin-bottom: 0; }
+/* [GenAI Use] Prompt: "this is App.css file. help me make the Betting stats section look like it belongs with the rest of the Account page. Right now the stats feel cramped, so give the card some space above it and line up the five stats so they wrap on smaller screens." */
+/* [GenAI Use] Prompt: "The betting stats section already uses the account card class, help me add a little spacing above it and put the five stats in columns that wrap on smaller screens, keep the styles limited to the stats section." */
+/* [GenAI Use] LLM Response Start */
+.account-stats { margin-top: 24px; }
+.account-stats dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 20px; }
+.account-stats > p { margin: 0; }
+/* [GenAI Use] LLM Response End */
+/* [GenAI Use] Reflection: I learned that I can reuse the existing account card styles and only add rules for the stats layout. The grid fits as many columns as it has room for, so the stats can wrap when the screen gets narrower. */
+/* [GenAI Use] Reflection: I gave it the full stylesheet so it could see how the other account cards were styled. I kept these three rules and reused the existing account card class. The part I learned was how auto fit lets the grid show fewer columns when there’s less room. */
 .next-call { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 26px; border: 1px solid var(--border); border-radius: 16px; padding: 30px; background: #fffdf6; }
 .next-call .eyebrow { color: #82661c; margin-bottom: 10px; }
 .next-call h2 { margin-bottom: 10px; }
