@@ -23,6 +23,11 @@ async function seed() {
     const closeInMinutes = Number(process.argv[2]) || 10;
 
     await mongoose.connect(process.env.MONGODB_URI);
+
+    // only wipe our own dbs (bruinbet_yourname), not "test" (no db name) or the shared one
+    if (!mongoose.connection.name.startsWith("bruinbet_")) {
+        throw new Error("MONGODB_URI has to use your own db, like .../bruinbet_yourname");
+    }
     console.log("Connected to", mongoose.connection.name, "- clearing old data");
 
     // bets and comments point to users/markets so they have to go too
@@ -45,6 +50,13 @@ async function seed() {
 
     // turn closesInHours into a real date
     const now = Date.now();
+    /* [GenAI Use] Prompt: In seedMarkets.js each market has closesInHours, or closesSoon for the demo ones, but
+    the Market model needs a real closesAt date. How do I turn those into a date counting from when the seed runs?
+    The outcomes are strings, but the model wants { label }.
+    [GenAI Use] Reflection: I went through the code and believe it is correct and what I need. I changed the
+    variable names to match the rest of seed.js (seedMarkets, closeInMinutes for the demo minutes) and added
+    createdBy: admin._id since our markets store the admin who made them.
+    [GenAI Use] LLM Response Start*/
     const marketDocs = seedMarkets.map((market) => {
         const minutes = market.closesSoon ? closeInMinutes : market.closesInHours * 60;
         return {
@@ -55,6 +67,8 @@ async function seed() {
             createdBy: admin._id,
         };
     });
+    //[GenAI Use] LLM Response End
+
     const markets = await Market.insertMany(marketDocs);
 
     console.log("\nLogins (everyone starts with 1000 B-Coins):");

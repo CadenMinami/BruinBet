@@ -94,6 +94,13 @@ function AdminCreate() {
     <div className="admin-create">
       <h1>Create a market</h1>
 
+      {/* [GenAI Use] Prompt: help me with the jsx for the create market form. It needs a question box, a category
+      dropdown from our categories, a list of outcomes where each row has a label and odds and you can add or remove
+      rows, and a closing date and time.
+      [GenAI Use] Reflection: I went through the code and believe it is correct and what I need. I changed the
+      names to match my state and functions (question, outcomes, changeOutcome, addOutcome, removeOutcome) and made
+      Remove only show when there are more than 2 outcomes, since a market needs at least 2.
+      [GenAI Use] LLM Response Start*/}
       <form onSubmit={handleSubmit}>
         <label>
           Question
@@ -155,6 +162,7 @@ function AdminCreate() {
             onChange={(e) => setClosesAt(e.target.value)}
           />
         </label>
+        {/*[GenAI Use] LLM Response End*/}
 
         {error && <p className="error" role="alert">{error}</p>}
         {message && <p className="success" role="status">{message}</p>}

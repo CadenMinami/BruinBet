@@ -1,0 +1,1457 @@
+{
+	"info": {
+		"name": "BruinBet API",
+		"description": "Tests for auth, markets, bets, settle and comments. npm run seed wipes the db in MONGODB_URI, so point it at your own db first (.../bruinbet_yourname), never the shared one. Then run npm run seed, start the server, and run the whole collection in order (Run collection). The test market closes closeAfterSeconds after it gets created, so the close/settle part waits a few seconds.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1 Auth",
+			"item": [
+				{
+					"name": "Sign up new user",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/signup",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"signup"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"{{testUsername}}\",\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"testpass123\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// new username/email every run so signup doesnt fail on duplicates",
+									"const id = Date.now();",
+									"pm.collectionVariables.set('testUsername', 'tester' + id);",
+									"pm.collectionVariables.set('testEmail', 'tester' + id + '@ucla.edu');"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('signup works', () => {",
+									"  pm.response.to.have.status(201);",
+									"  pm.expect(pm.response.json().token).to.be.a('string');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Sign up with non-UCLA email fails",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/signup",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"signup"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"notbruin\",\n  \"email\": \"notbruin@gmail.com\",\n  \"password\": \"testpass123\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('rejects non ucla email', () => {",
+									"  pm.response.to.have.status(400);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Sign up with short password fails",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/signup",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"signup"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"shortpw\",\n  \"email\": \"shortpw@ucla.edu\",\n  \"password\": \"abc\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('rejects password under 8 chars', () => {",
+									"  pm.response.to.have.status(400);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Log in as new user",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"testpass123\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('login works and gives a token', () => {",
+									"  pm.response.to.have.status(200);",
+									"  pm.expect(pm.response.json().token).to.be.a('string');",
+									"});",
+									"// save it so the other requests can use it",
+									"pm.collectionVariables.set('userToken', pm.response.json().token);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Log in with wrong password fails",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"wrongpassword\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('wrong password is rejected', () => {",
+									"  pm.response.to.have.status(401);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Log in as admin",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('admin login works', () => {",
+									"  pm.response.to.have.status(200);",
+									"  pm.expect(pm.response.json().token).to.be.a('string');",
+									"});",
+									"pm.collectionVariables.set('adminToken', pm.response.json().token);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Get me",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{userToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"me"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('new user starts with 1000 B-Coins', () => {",
+									"  pm.response.to.have.status(200);",
+									"  const body = pm.response.json();",
+									"  pm.expect(body.user.balance).to.eql(1000);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Get me without token fails",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"me"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('no token = 401', () => {",
+									"  pm.response.to.have.status(401);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "2 Markets",
+			"item": [
+				{
+					"name": "List open markets",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/markets",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"markets"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('only shows markets that havent closed', () => {",
+									"  pm.response.to.have.status(200);",
+									"  const body = pm.response.json();",
+									"  const markets = body.markets;",
+									"  pm.expect(markets.length).to.be.above(0);",
+									"  markets.forEach((m) => {",
+									"    pm.expect(new Date(m.closesAt).getTime()).to.be.above(Date.now());",
+									"  });",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Search by keyword",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/markets?q=UCLA",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"markets"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "UCLA"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('every result has the keyword', () => {",
+									"  pm.response.to.have.status(200);",
+									"  const body = pm.response.json();",
+									"  const markets = body.markets;",
+									"  pm.expect(markets.length).to.be.above(0);",
+									"  markets.forEach((m) => {",
+									"    pm.expect(m.question.toLowerCase()).to.include('ucla');",
+									"  });",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Filter by category",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/markets?category=Dining",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"markets"
+							],
+							"query": [
+								{
+									"key": "category",
+									"value": "Dining"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('every result is Dining', () => {",
+									"  pm.response.to.have.status(200);",
+									"  const body = pm.response.json();",
+									"  const markets = body.markets;",
+									"  pm.expect(markets.length).to.be.above(0);",
+									"  markets.forEach((m) => {",
+									"    pm.expect(m.category).to.eql('Dining');",
+									"  });",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Create market as normal user fails",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{userToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/markets",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"markets"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"question\": \"Should not get created\",\n  \"category\": \"D1 Sports\",\n  \"outcomes\": [\n    {\n      \"label\": \"Yes\"\n    },\n    {\n      \"label\": \"No\"\n    }\n  ],\n  \"closesAt\": \"{{closesAt}}\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// closes a few seconds from now so we can test close + settle later",
+									"const seconds = Number(pm.collectionVariables.get('closeAfterSeconds'));",
+									"pm.collectionVariables.set('closesAt', new Date(Date.now() + seconds * 1000).toISOString());"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('only admins can create markets', () => {",
+									"  pm.response.to.have.status(403);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Create market as admin",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/markets",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"markets"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"question\": \"Postman test market: will this pass?\",\n  \"category\": \"D1 Sports\",\n  \"outcomes\": [\n    {\n      \"label\": \"Yes\",\n      \"odds\": 2.0\n    },\n    {\n      \"label\": \"No\",\n      \"odds\": 2.0\n    }\n  ],\n  \"closesAt\": \"{{closesAt}}\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('admin can create a market', () => {",
+									"  pm.response.to.have.status(201);",
+									"  const body = pm.response.json();",
+									"  const market = body.market;",
+									"  pm.expect(market._id).to.be.a('string');",
+									"  pm.collectionVariables.set('marketId', market._id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Get market detail",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/markets/{{marketId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"markets",
+								"{{marketId}}"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('detail has the outcomes and odds', () => {",
+									"  pm.response.to.have.status(200);",
+									"  const body = pm.response.json();",
+									"  const market = body.market;",
+									"  pm.expect(market.outcomes.length).to.eql(2);",
+									"  pm.expect(market.outcomes[0].odds).to.eql(2);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "3 Bets",
+			"item": [
+				{
+					"name": "Settle before close fails",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/markets/{{marketId}}/settle",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"markets",
+								"{{marketId}}",
+								"settle"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"winningOutcome\": 0\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('cant settle a market that is still open', () => {",
+									"  pm.response.to.have.status(409);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Place bet",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{userToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/markets/{{marketId}}/bets",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"markets",
+								"{{marketId}}",
+								"bets"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"outcomeIndex\": 0,\n  \"amount\": 100\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('bet goes through with payout = 100 * 2.0', () => {",
+									"  pm.response.to.have.status(201);",
+									"  const body = pm.response.json();",
+									"  const bet = body.bet;",
+									"  pm.expect(bet.potentialPayout).to.eql(200);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Bet more than balance fails",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{userToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/markets/{{marketId}}/bets",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"markets",
+								"{{marketId}}",
+								"bets"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"outcomeIndex\": 0,\n  \"amount\": 100000\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('cant spend more than you have', () => {",
+									"  pm.response.to.have.status(400);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Balance went down",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{userToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"me"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('balance is 1000 - 100 = 900', () => {",
+									"  const body = pm.response.json();",
+									"  pm.expect(body.user.balance).to.eql(900);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "My bets shows pending",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{userToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/users/me/bets",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"users",
+								"me",
+								"bets"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the bet is pending', () => {",
+									"  pm.response.to.have.status(200);",
+									"  const body = pm.response.json();",
+									"  const bets = body.bets;",
+									"  const bet = bets.find((b) => b.market._id === pm.collectionVariables.get('marketId'));",
+									"  pm.expect(bet.result).to.eql('pending');",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "4 Close and settle",
+			"item": [
+				{
+					"name": "Bet after close fails",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{userToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/markets/{{marketId}}/bets",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"markets",
+								"{{marketId}}",
+								"bets"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"outcomeIndex\": 0,\n  \"amount\": 50\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// wait until the test market has closed",
+									"const wait = new Date(pm.collectionVariables.get('closesAt')).getTime() - Date.now() + 1000;",
+									"setTimeout(() => {}, Math.max(wait, 0));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('late bets get rejected', () => {",
+									"  pm.response.to.have.status(409);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Settle as normal user fails",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{userToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/markets/{{marketId}}/settle",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"markets",
+								"{{marketId}}",
+								"settle"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"winningOutcome\": 0\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('only admins can settle', () => {",
+									"  pm.response.to.have.status(403);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Settle as admin",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/markets/{{marketId}}/settle",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"markets",
+								"{{marketId}}",
+								"settle"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"winningOutcome\": 0\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('admin settles the market', () => {",
+									"  pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Settle twice fails",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/markets/{{marketId}}/settle",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"markets",
+								"{{marketId}}",
+								"settle"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"winningOutcome\": 1\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('cant settle the same market twice', () => {",
+									"  pm.response.to.have.status(409);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "My bets shows won",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{userToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/users/me/bets",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"users",
+								"me",
+								"bets"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the bet is marked won', () => {",
+									"  const body = pm.response.json();",
+									"  const bets = body.bets;",
+									"  const bet = bets.find((b) => b.market._id === pm.collectionVariables.get('marketId'));",
+									"  pm.expect(bet.result).to.eql('won');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Balance after payout",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{userToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"me"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('balance is 900 + 200 = 1100', () => {",
+									"  const body = pm.response.json();",
+									"  pm.expect(body.user.balance).to.eql(1100);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "5 Comments",
+			"item": [
+				{
+					"name": "Read comments logged out",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/markets/{{marketId}}/comments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"markets",
+								"{{marketId}}",
+								"comments"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('anyone can read, starts empty', () => {",
+									"  pm.response.to.have.status(200);",
+									"  pm.expect(pm.response.json().comments).to.eql([]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Post comment without token fails",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/markets/{{marketId}}/comments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"markets",
+								"{{marketId}}",
+								"comments"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"text\": \"hi\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('have to be logged in to post', () => {",
+									"  pm.response.to.have.status(401);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Post empty comment fails",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{userToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/markets/{{marketId}}/comments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"markets",
+								"{{marketId}}",
+								"comments"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"text\": \"   \"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('blank comments get rejected', () => {",
+									"  pm.response.to.have.status(400);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Post comment",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{userToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/markets/{{marketId}}/comments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"markets",
+								"{{marketId}}",
+								"comments"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"text\": \"easy money on yes\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('comment saves with my username', () => {",
+									"  pm.response.to.have.status(201);",
+									"  const comment = pm.response.json().comment;",
+									"  pm.expect(comment.text).to.eql('easy money on yes');",
+									"  pm.expect(comment.user.username).to.eql(pm.collectionVariables.get('testUsername'));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Comment shows up under the market",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/markets/{{marketId}}/comments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"markets",
+								"{{marketId}}",
+								"comments"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the new comment is in the list', () => {",
+									"  pm.response.to.have.status(200);",
+									"  const comments = pm.response.json().comments;",
+									"  pm.expect(comments.length).to.eql(1);",
+									"  pm.expect(comments[0].user.username).to.eql(pm.collectionVariables.get('testUsername'));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Post 500 char comment works",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{userToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/markets/{{marketId}}/comments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"markets",
+								"{{marketId}}",
+								"comments"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"text\": \"{{longText}}\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set('longText', 'a'.repeat(500));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('500 chars is the max and still allowed', () => {",
+									"  pm.response.to.have.status(201);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Post 501 char comment fails",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{userToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/markets/{{marketId}}/comments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"markets",
+								"{{marketId}}",
+								"comments"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"text\": \"{{longText}}\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set('longText', 'a'.repeat(501));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('501 chars is one over the max', () => {",
+									"  pm.response.to.have.status(400);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:4000"
+		},
+		{
+			"key": "adminEmail",
+			"value": "bcoins.admin@ucla.edu"
+		},
+		{
+			"key": "adminPassword",
+			"value": "AdminBruin2026"
+		},
+		{
+			"key": "closeAfterSeconds",
+			"value": "10"
+		},
+		{
+			"key": "testUsername",
+			"value": ""
+		},
+		{
+			"key": "testEmail",
+			"value": ""
+		},
+		{
+			"key": "userToken",
+			"value": ""
+		},
+		{
+			"key": "adminToken",
+			"value": ""
+		},
+		{
+			"key": "closesAt",
+			"value": ""
+		},
+		{
+			"key": "marketId",
+			"value": ""
+		},
+		{
+			"key": "longText",
+			"value": ""
+		}
+	]
+}
