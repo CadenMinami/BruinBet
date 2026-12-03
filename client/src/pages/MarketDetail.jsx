@@ -52,7 +52,7 @@ export default function MarketDetail() {
     const closed = market.status !== 'open' || new Date(market.closesAt) <= new Date()
     const amountNum = Number(amount)
     const odds = pick === null ? null : market.outcomes[pick].odds
-    const payout = odds && amountNum > 0 ? amountNum * odds : null
+    const payout = odds && amountNum > 0 ? Math.round(amountNum * odds) : null
 
     async function placeBet(e) {
         e.preventDefault()
@@ -62,7 +62,7 @@ export default function MarketDetail() {
         // [GenAI Use] LLM Response Start
         setBalanceNote('')
         // [GenAI Use] LLM Response End
-// [GenAI Use] LLM Response Start
+        // [GenAI Use] LLM Response Start
 
         // quick checks before hitting the server (server checks again)
         if (pick === null) return setBetError('Pick an outcome first.')
@@ -97,7 +97,7 @@ export default function MarketDetail() {
             setBalanceNote(`Your new balance is ${data.balance} B-Coins. The top bar didn't update, so refresh the page to sync it.`)
         }
         // [GenAI Use] LLM Response End
-    // [GenAI Use] LLM Response Start
+        // [GenAI Use] LLM Response Start
     }
 
     return (
