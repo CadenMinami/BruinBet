@@ -107,9 +107,35 @@ export default function AuthProvider({ children }) {
     return user
   }
 
+  // [GenAI Use] Prompt: "After someone saves a username how do I update the signed in user so the account heading changes right away? idk how to dothis. maybe use the API helper we already have and keep the rest of the users account info in state"
+  // [GenAI Use] LLM Response Start
+  async function updateUsername(username) {
+    const currentToken = getToken()
+    if (!currentToken) return null
+
+    const { user } = await apiRequest('/users/me', {
+      method: 'PATCH',
+      auth: true,
+      token: currentToken,
+      body: { username },
+    })
+
+    if (getToken() !== currentToken) return null
+    if (!user?.id || typeof user.username !== 'string') {
+      throw new Error('Could not load your updated username. Please try again.')
+    }
+    setSession((current) => {
+      if (current.user?.id !== user.id) return current
+      return { ...current, user: { ...current.user, username: user.username } }
+    })
+    return user.username
+  }
+
   return (
-    <AuthContext.Provider value={{ ...session, loading: session.status === 'loading', notice, signIn, login: (nextToken) => acceptLogin({ token: nextToken }), signup, logout: () => clearSession(), retry, refreshUser }}>
+    <AuthContext.Provider value={{ ...session, loading: session.status === 'loading', notice, signIn, login: (nextToken) => acceptLogin({ token: nextToken }), signup, logout: () => clearSession(), retry, refreshUser, updateUsername }}>
       {children}
     </AuthContext.Provider>
   )
+  // [GenAI Use] LLM Response End
+  // [GenAI Use] Reflection: I learned that the heading already reads from the signed in user in context. Updating the username there makes the new name show up right away and keeps the other fields like the balance.
 }

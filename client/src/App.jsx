@@ -4,6 +4,10 @@ import { AuthProvider } from './AuthContext.jsx'
 import RequireAuth from './auth/RequireAuth.jsx'
 import { useAuth } from './auth/context.js'
 import Nav from './components/Nav.jsx'
+// [GenAI Use] Prompt: "help me add my new UsernameForm to the Account details card in App.jsx, while keeping the existing account layout and put the form below the current username and email"
+// [GenAI Use] LLM Response Start
+import UsernameForm from './components/UsernameForm.jsx'
+// [GenAI Use] LLM Response End
 import Login from './pages/Login.jsx'
 import Signup from './pages/Signup.jsx'
 import AdminCreate from './pages/AdminCreate.jsx'
@@ -58,6 +62,10 @@ function AccountHome() {
             <dl><dt>Username</dt><dd>{user.username}</dd><dt>UCLA email</dt><dd>{user.email}</dd></dl>
             <span className="avatar avatar-large">{user.username?.charAt(0).toUpperCase() || 'B'}</span>
           </span>
+          {/* [GenAI Use] LLM Response Start */}
+          <UsernameForm key={user.id} />
+          {/* [GenAI Use] LLM Response End */}
+          {/* [GenAI Use] Reflection: I learned that the Account page can keep showing the existing profile while the form handles its own input and save messages. The user ID key gives the form a fresh draft if the signed-in account changes. */}
         </section>
       </div>
       <section className="next-call">
