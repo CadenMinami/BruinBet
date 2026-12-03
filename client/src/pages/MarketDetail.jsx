@@ -193,6 +193,7 @@ export default function MarketDetail() {
                                 <span>B-Coins</span>
                                 <input
                                     type="number"
+                                    aria-label="Bet amount in B-Coins"
                                     min="1"
                                     step="1"
                                     inputMode="numeric"
