@@ -10,6 +10,19 @@ const markets = [
         outcomes: ["Yes", "No"],
         closesSoon: true,
     },
+    /* [GenAI Use] Prompt: Make sample markets for npm run seed with the fields our market model needs.
+    ucla D1 sports, IM sports and dining halls. Heres the first market as an example:
+    {
+        question: "Will De Neve serve chicken tenders at dinner tonight?",
+        category: "Dining",
+        outcomes: ["Yes", "No"],
+        closesInHours: 12,
+    },
+    (attached design doc/user stories as an attachment)
+    [GenAI Use] Reflection: I copied over around 20, some for each category. I changed the IM 3v3 and 
+    de neve to closesSoon so the demo has 2 markets that close a few min after seeding. I then ran
+    npm run seed and it added 20 markets and listed the 2 closing soon.
+    [GenAI Use] LLM Response Start*/
     {
         question: "Will the IM 3v3 basketball final tonight go to overtime?",
         category: "IM Sports",
@@ -130,6 +143,7 @@ const markets = [
         outcomes: ["Yes", "No"],
         closesInHours: 6 * 24,
     },
+    //[GenAI Use] LLM Response End
 ];
 
 export default markets;
