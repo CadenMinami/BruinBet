@@ -9,15 +9,23 @@ import Signup from './pages/Signup.jsx'
 import AdminCreate from './pages/AdminCreate.jsx'
 import Portfolio from './pages/Portfolio.jsx'
 import './App.css'
+// [GenAI Use] prompt: How do I make Markets the home page and open MarketDetail when someone picks a market? Can the detail tab say "Market | BruinBet"?
+// [GenAI Use] Evaluation: I learned what :id does in /markets/:id. If I click a dining market and then a sports market, both links open MarketDetail. The ID
+// in the URL tells the page which market to load. Since both URLs start with /markets/, I can use that same check to set the tab title for either one.
+// [GenAI Use] LLM Response Start
 import Markets from './pages/Markets.jsx'
 import MarketDetail from './pages/MarketDetail.jsx'
+// [GenAI Use] LLM Response End
+import Leaderboard from './pages/Leaderboard.jsx'
 
 function PageTitle() {
   const { pathname } = useLocation()
   useEffect(() => {
-    const titles = { '/': 'Markets', '/account': 'Your account', '/login': 'Log in', '/signup': 'Create account', '/my-bets': 'My bets', '/admin/create': 'Create a market' }
+    const titles = { '/': 'Markets', '/account': 'Your account', '/login': 'Log in', '/signup': 'Create account', '/my-bets': 'My bets', '/leaderboard': 'Leaderboard', '/admin/create': 'Create a market' }
+    // [GenAI Use] LLM Response Start
     const title = pathname.startsWith('/markets/') ? 'Market' : titles[pathname] || 'Page not found'
     document.title = title + ' | BruinBet'
+    // [GenAI Use] LLM Response End
   }, [pathname])
   return null
 }
@@ -73,8 +81,11 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route element={<AppLayout />}>
+            {/* [GenAI Use] LLM Response Start */}
             <Route index element={<Markets />} />
             <Route path="/markets/:id" element={<MarketDetail />} />
+            {/* [GenAI Use] LLM Response End */}
+            <Route path="/leaderboard" element={<Leaderboard />} />
             <Route element={<RequireAuth />}>
               <Route path="/account" element={<AccountHome />} />
               <Route path="/portfolio" element={<main><Portfolio /></main>} />
