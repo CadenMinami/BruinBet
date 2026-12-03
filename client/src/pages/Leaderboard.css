@@ -1,11 +1,9 @@
-.leaderboard {
-  max-width: 720px;
-}
+
 
 .leaderboard-tabs {
   display: flex;
   gap: 8px;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
 }
 
 .leaderboard table {
@@ -48,4 +46,12 @@
   color: #765810;
   font-size: 0.75em;
   text-transform: uppercase;
+}
+
+.leaderboard-tabs button {
+  border-radius: 12px;
+}
+
+.page-title {
+  margin-bottom: 20px;
 }

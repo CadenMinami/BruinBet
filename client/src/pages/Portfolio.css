@@ -130,6 +130,26 @@
 }
 
 .bet-tab.active {
-  background-color: #677886;
+  background-color: var(--blue);
   color: white;
 }
+
+.page-title {
+  margin-bottom: 20px;
+}
+
+/* [GenAI Use] LLM Response Start */
+
+.bet-card-link {
+  display: block;            /* wraps the card like a div instead of flowing like text */
+  color: inherit;            /* keep the card's own text colors, not link blue */
+  text-decoration: none;     /* no underlines on everything inside */
+  border-radius: 16px;       /* so the focus ring below follows the card's corners */
+}
+
+.bet-card-link:focus-visible {
+  outline: 2px solid #6694b8;
+  outline-offset: 2px;
+}
+
+/* [GenAI Use] LLM Response End */
