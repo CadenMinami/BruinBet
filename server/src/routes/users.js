@@ -37,7 +37,7 @@ router.get("/me", requireAuth, async (req, res) => {
 });
 
 router.patch("/me", todo); // Haruto
-// my bets, newest first
+// portfolio, newest first
 router.get("/me/bets", requireAuth, async (req, res) => {
     const bets = await Bet.find({ user: req.userId })
         .sort({ createdAt: -1 })
