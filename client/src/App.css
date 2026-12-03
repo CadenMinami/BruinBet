@@ -110,4 +110,11 @@
   .next-call .button { width: 100%; }
 }
 .account-details { display: flex; align-items: center; justify-content: space-between;}
+/* [GenAI Use] Prompt: "give the username form some space below the account details and add a little room between the label, input, and button. keep the save button on the left." */
+/* [GenAI Use] LLM Response Start */
+.username-form { display: grid; gap: 8px; margin-top: 20px; }
+.username-form button { justify-self: start; }
+.username-form .notice { margin: 0; }
+/* [GenAI Use] LLM Response End */
+/* [GenAI Use] Reflection: I learned that the form can reuse the apps input and button styles. these rules just handle the spacing and keep the save button from stretching across the card. */
 .avatar.avatar-large { width: 100px; height: 100px; font-size: 50px; margin-right: 10px; }

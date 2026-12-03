@@ -52,6 +52,13 @@ async function api(page, overrides = {}) {
       data = status === 201
         ? { user: state.user, ...(state.signupToken ? { token: state.token } : {}) }
         : { error: 'Username or email is already registered.' }
+    // [GenAI Use] Prompt: "help me mock the username update in Playwright. i want to test that saving changes the account heading after a refresh and that a name the server rejects stays in the input."
+    // [GenAI Use] LLM Response Start
+    } else if (path === '/api/users/me' && request.method() === 'PATCH') {
+      status = overrides.usernameStatus ?? 200
+      if (status === 200) state.user.username = request.postDataJSON().username.trim()
+      data = status === 200 ? { user: state.user } : { error: 'Username is already taken.' }
+    // [GenAI Use] LLM Response End
     } else if (path === '/api/auth/me') {
       status = state.meStatus
       data = status === 200 ? { user: state.user } : { error: status === 401 ? 'Invalid or expired token.' : 'Service temporarily unavailable.' }
@@ -81,6 +88,38 @@ async function login(page) {
   await page.getByLabel('Password', { exact: true }).fill(credentials.password)
   await page.getByRole('button', { name: 'Log in', exact: true }).click()
 }
+
+// [GenAI Use] LLM Response Start
+test('saving a username updates the Account heading and survives a reload', async ({ page }) => {
+  const { state, calls } = await api(page)
+  await page.addInitScript((value) => localStorage.setItem('token', value), state.token)
+  await page.goto('/account')
+  await page.getByLabel('New username').fill('  bruin_updated  ')
+  await page.getByRole('button', { name: 'Save username' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Username updated.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'bruin_updated' })).toBeVisible()
+  expect(calls.find((call) => call.method === 'PATCH')).toMatchObject({
+    path: '/api/users/me',
+    body: { username: '  bruin_updated  ' },
+    authorization: 'Bearer ' + state.token,
+  })
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'bruin_updated' })).toBeVisible()
+})
+
+test('a rejected username leaves the draft and existing profile visible', async ({ page }) => {
+  const { state } = await api(page, { usernameStatus: 409 })
+  await page.addInitScript((value) => localStorage.setItem('token', value), state.token)
+  await page.goto('/account')
+  const username = page.getByLabel('New username')
+  await username.fill('taken_name')
+  await page.getByRole('button', { name: 'Save username' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Username is already taken.')
+  await expect(username).toHaveValue('taken_name')
+  await expect(page.getByRole('heading', { name: regularUser.username })).toBeVisible()
+})
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: i learned that the tests can check both the request the browser sends and what the user sees. in the success case the mock keeps the saved name for the reload. in the error case the heading keeps the old name and the input keeps the draft.
 
 async function signup(page) {
   await page.getByLabel('Username', { exact: true }).fill(regularUser.username)
