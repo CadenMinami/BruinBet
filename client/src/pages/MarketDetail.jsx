@@ -1,3 +1,7 @@
+//[GenAI Use] prompt:  "I'm working on the page you get when you click on a market. I can get the market from /api/markets/:id, and each outcome already has its odds. I want someone to pick an outcome, enter how many B-Coins they want to bet, and see what they could get back before they click Place bet. How should I keep track of their pick in React? Can you walk me through what the page calculates and what I actually need to send to the server?"
+//[GenAI use] Evaluation: At first I thought about the bet in terms of what I saw on the page, like pickign yes and betting coins. The part the ai helped me understand was how that turns into each of the requests, if the yes is the first outcome the page keeps track of it as an index, and the odds are 2.0 the page then shows that 50 b coins as the possible payout. 
+// when i click place bet it send shte index 0 and the amount 25. This example helped me see why the preview can update whil I was typign even though my balance only changes once the server accepts. 
+// [GenAI Use] LLM Response Start
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../api.js'
@@ -15,6 +19,7 @@ export default function MarketDetail() {
     const [amount, setAmount] = useState('')
     const [betError, setBetError] = useState('')
     const [message, setMessage] = useState('')
+    // [GenAI Use] LLM Response End
     // [GenAI Use] Prompt: "A reviewer on my PR just found that placing a bet returns 201 but refreshing the balance returns 503, I believe that there is an error in the MarketDetail.jsx file. I have been looking through and have had trouble verifying where and why the issue is occuring. Help me fix it so that the bet confirmation stays and hte balance refresh problems shows separately. Then explain why each change was needed and what was wrong with the original code. For each change please indicate where the AI usage starts and stops"
     // [GenAI Use] Reflection: Initially what was wrong was when placing a bet the code did 2 things, it places the bet with a post (POST /api/markets/:id/bets which takes the coins out and saves the bet on the server. 
     // The second thing was that its supposed to refresh your balance with refreshUser() calling GET /api/auth/me, so the nav bar shows the new balance. Both were inside a single try catch, and a catch runs if anything fails in the try,
@@ -25,6 +30,7 @@ export default function MarketDetail() {
     // [GenAI Use] LLM Response Start
     const [balanceNote, setBalanceNote] = useState('')
     // [GenAI Use] LLM Response End
+    // [GenAI Use] LLM Response Start
     const [placing, setPlacing] = useState(false)
 
     useEffect(() => {
@@ -52,9 +58,11 @@ export default function MarketDetail() {
         e.preventDefault()
         setBetError('')
         setMessage('')
+        // [GenAI Use] LLM Response End
         // [GenAI Use] LLM Response Start
         setBalanceNote('')
         // [GenAI Use] LLM Response End
+// [GenAI Use] LLM Response Start
 
         // quick checks before hitting the server (server checks again)
         if (pick === null) return setBetError('Pick an outcome first.')
@@ -62,6 +70,7 @@ export default function MarketDetail() {
         if (amountNum > user.balance) return setBetError("You don't have enough B-Coins.")
 
         setPlacing(true)
+        // [GenAI Use] LLM Response End
         // [GenAI Use] LLM Response Start
         let data
         try {
@@ -88,6 +97,7 @@ export default function MarketDetail() {
             setBalanceNote(`Your new balance is ${data.balance} B-Coins. The top bar didn't update, so refresh the page to sync it.`)
         }
         // [GenAI Use] LLM Response End
+    // [GenAI Use] LLM Response Start
     }
 
     return (
@@ -129,9 +139,11 @@ export default function MarketDetail() {
                     {payout && <p>Payout if it wins: <strong>{payout} B-Coins</strong></p>}
                     {betError && <p className="error">{betError}</p>}
                     {message && <p className="success">{message}</p>}
+                    {/* [GenAI Use] LLM Response End */}
                     {/* [GenAI Use] LLM Response Start */}
                     {balanceNote && <p className="fine-print" role="status">{balanceNote}</p>}
                     {/* [GenAI Use] LLM Response End */}
+                    {/* [GenAI Use] LLM Response Start */}
                     <button type="submit" className="button" disabled={placing}>
                         {placing ? 'Placing...' : 'Place bet'}
                     </button>
@@ -153,3 +165,4 @@ export default function MarketDetail() {
         </main>
     )
 }
+// [GenAI Use] LLM Response End
