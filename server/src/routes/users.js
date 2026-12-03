@@ -5,7 +5,8 @@ import Bet from "../models/Bet.js";
 import { toPublicUser } from "../models/User.js";
 const router = Router();
 const todo = (req, res) => res.status(501).json({ todo: true });
-
+// [GenAI Use] Prompt: "we already have a route that lists the signedin users bets so your job is to hlep me add GET /api/users/me so the account page can show total bets wins losses pending bets and win rate. For win rate, use wins and losses, and return zero if none of their bets have settled"
+// [GenAI Use] LLM Response Start
 router.get("/me", requireAuth, async (req, res) => {
     let results;
     try {
@@ -35,7 +36,8 @@ router.get("/me", requireAuth, async (req, res) => {
         },
     });
 });
-
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I learned why total bets and win rate use different counts, since if someone has one win, one loss, and one pending bet they have three total bets but a 50% win rate because only two bets have a result. The local test aslo checked that another users bet didnot change those numbers, and that helped me understand why the query filters by the signedin user before counting anything.
 router.patch("/me", todo); // Haruto
 // portfolio, newest first
 router.get("/me/bets", requireAuth, async (req, res) => {

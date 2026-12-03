@@ -76,7 +76,8 @@ test('signed-out visitors can browse markets', async ({ page }) => {
   expect(calls.map((c) => c.path)).toEqual(['/api/markets'])
   expect(calls[0].authorization).toBeUndefined()
 })
-
+// [GenAI Use] Prompt: "help me write a Playwright test for someone who opens My Bets before logging in. Check that the app sends them to login takes them back to My Bets after they sign in and keeps them signed in when they refresh, and then check that logging out sends them back to login"
+// [GenAI Use] LLM Response Start
 test('login returns to a protected destination, restores on refresh, and logs out', async ({ page }) => {
   await api(page)
   await page.goto('/portfolio')
@@ -97,6 +98,8 @@ test('login returns to a protected destination, restores on refresh, and logs ou
   await page.goBack()
   await expect(page).toHaveURL(/\/login$/)
 })
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: This test helped me understand why we remember which page the user tried to open, since if they started on My Bets they should land there after logging in. Refresh checks that the session is restored and logout checks that the saved token is cleared
 
 test('incorrect password stays on login without storing a token', async ({ page }) => {
   await api(page)
@@ -156,6 +159,8 @@ test('duplicate signup shows the backend error', async ({ page }) => {
   await expect(page.getByRole('alert')).toHaveText('Username or email is already registered.')
 })
 
+// [GenAI Use] Prompt: "help me test what happens when signup creates the account but automatic login fails, I want to check that the app sends the user to login add then keeps their email filled in and then only sends one signup request"
+// [GenAI Use] LLM Response Start
 test('successful signup with a failed automatic login directs to login', async ({ page }) => {
   const { calls } = await api(page, { loginStatus: 503 })
   await page.goto('/signup')
@@ -166,7 +171,8 @@ test('successful signup with a failed automatic login directs to login', async (
   await expect(page.getByLabel('UCLA email')).toHaveValue(credentials.email)
   expect(calls.filter((call) => call.path === '/api/auth/signup')).toHaveLength(1)
 })
-
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: This test helped me see why the app tells the user their account was created even if automatic login fails. I can check that the email is still filled in and that the app didn’t try to create the account again.
 test('expired stored sessions are cleared before protected content is rendered', async ({ page }) => {
   await api(page)
   await page.addInitScript((value) => localStorage.setItem('token', value), token(-10))
