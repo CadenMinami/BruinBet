@@ -1,0 +1,50 @@
+# [GenAI Use] Prompt: Same prompt as client/e2e/betting.spec.js
+# [GenAI Use] Reflection: I went through it and believe it is correct and what I need
+# It uses its own throwaway bruinbet_ci db, so it gets past my seed guard and never touches atlas.
+# [GenAI Use] LLM Response Start
+name: E2E tests
+
+# runs npm run test:e2e on every PR against a fresh seeded db
+on:
+  pull_request:
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    env:
+      # throwaway db that only exists during this run, never atlas
+      MONGODB_URI: mongodb://localhost:27017/bruinbet_ci?replicaSet=rs0
+      JWT_SECRET: ci-only-secret-not-used-anywhere-else-123456
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # betting + settling use transactions, so mongo has to be a replica set
+      - name: Start MongoDB
+        run: |
+          docker run -d --name mongo -p 27017:27017 mongo:7 --replSet rs0
+          sleep 5
+          docker exec mongo mongosh --quiet --eval 'rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "localhost:27017" }] })'
+          sleep 5
+
+      - name: Seed and start the server
+        working-directory: server
+        run: |
+          npm ci
+          npm run seed
+          npm start &
+          curl --retry 10 --retry-connrefused --retry-delay 1 http://localhost:4000/api/health
+
+      - name: Install client packages and the browser
+        working-directory: client
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run E2E tests
+        working-directory: client
+        run: npm run test:e2e
+#[GenAI Use] LLM Response End
