@@ -7,6 +7,8 @@ import { SessionStatus } from '../auth/RequireAuth.jsx'
 export default function AuthPage({ mode }) {
   const isSignup = mode === 'signup'
   const auth = useAuth()
+  // [GenAI Use] Prompt: "I want someone who tries to open my bets while signed out to go back there after essentially logging in keep in mind i already have safeReturnPath. show me how to read the original page from react router and use it as the destination. and if the user is already signed in and opens the login page send them there too"
+  // [GenAI Use] LLM Response Start
   const location = useLocation()
   const navigate = useNavigate()
   const destination = safeReturnPath(location.state?.from)
@@ -17,12 +19,15 @@ export default function AuthPage({ mode }) {
 
   if (auth.status === 'loading' || auth.status === 'error') return <SessionStatus />
   if (auth.user) return <Navigate to={destination} replace />
+  // [GenAI Use] LLM Response End
+  // [GenAI Use] Reflection: I leraned that the login page can remember where the user was trying to go, like if they opened my bets first they can go straight back there after signing in. safeReturnPath checks the destination so the redirect stays inside bruinbet.
 
   function update(event) {
     setFields({ ...fields, [event.target.name]: event.target.value })
     setError('')
   }
-
+  // [GenAI Use] Prompt: "I already have the login and signup forms. Help me write the submit function so it sends the right request and shows an error if it fails? If signup creates the account but signing in fails send the user to login with their email filled in so they basically don’t try to sign up again."
+  // [GenAI Use] LLM Response Start
   async function submit(event) {
     event.preventDefault()
     if (pending) return
@@ -46,6 +51,8 @@ export default function AuthPage({ mode }) {
       setPending(false)
     }
   }
+  // [GenAI Use] LLM Response End
+  // [GenAI Use] Reflection: I learned why we send the user to the login page if automatic login fails after signup. Their account is already saved so they basically can log in with the same email without filing out the signup form again. Also, I learned that reseting pending in finally makes the form usable again after an error.
 
   return (
     <main className="auth-layout">

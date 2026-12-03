@@ -36,10 +36,11 @@ export default function AuthProvider({ children }) {
       window.removeEventListener('storage', onStorage)
     }
   }, [expireSession])
-
+  // [GenAI Use] Prompt: "I already save the login token in bruinbet but I want the user to stay signed in when they refesh so show me how to check the saved token with /auth/me, and if it returns 401 send them back to login page. If the server is temporarily down let them retry, and also explain how to stop a request from updating the page after the user signs or logs out"
+  // [GenAI Use] LLM Response Start
   useEffect(() => {
     if (!token) return
-    // Expiry is only a UI timer; /me verifies the token and supplies the user/role.
+    // expiry is only a UI timer and /me verifies the token and supplies the user/role
     const remaining = tokenExpiresAt(token) - Date.now()
     const controller = new AbortController()
     const timer = setTimeout(() => expireSession(token), Math.max(0, Math.min(remaining, 2147483647)))
@@ -63,6 +64,8 @@ export default function AuthProvider({ children }) {
       clearTimeout(timer)
     }
   }, [token, retryCount, expireSession])
+  // [GenAI Use] LLM Response End
+  // [GenAI Use] Reflection: i refreshed the account page and was still signed in, and that helped me understand that the page uses the saved token to ask the server who is logged in. Additioanly, i learned why the code checks that the token is still the same before updating the account. if the user logs out while the request is still running the old response will not sign them back in.
 
   function acceptLogin(result) {
     if (typeof result.token !== 'string' || !result.token) throw new Error('No login session was returned. Please try again.')
@@ -81,12 +84,12 @@ export default function AuthProvider({ children }) {
   async function signup({ username, email, password }) {
     const result = await apiRequest('/auth/signup', { method: 'POST', body: { username, email, password } })
     try {
-      // Accept a signup token while retaining compatibility with older servers.
+      // accept a signup token while retaining compatibility with older servers
       if (result.token) acceptLogin(result)
       else await signIn(email, password)
       return { signedIn: true }
     } catch {
-      // Account creation succeeded, so send the user to login instead of resubmitting signup.
+      // account creation succeeded so send the user to login instead of resubmitting signup
       return { signedIn: false }
     }
   }
@@ -96,7 +99,7 @@ export default function AuthProvider({ children }) {
     setRetryCount((count) => count + 1)
   }
 
-  // Existing consumers can await this after betting to refresh the displayed balance.
+  // existing consumers can await this after betting to refresh the displayed balance
   async function refreshUser() {
     const currentToken = getToken()
     if (!currentToken) return null

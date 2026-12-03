@@ -7,6 +7,8 @@ import User, { toPublicUser } from "../models/User.js";
 // [GenAI Use] LLM Response End
 const router = Router();
 
+// [GenAI Use] Prompt: "we already have a route that lists the signedin users bets so your job is to hlep me add GET /api/users/me so the account page can show total bets wins losses pending bets and win rate. For win rate, use wins and losses, and return zero if none of their bets have settled"
+// [GenAI Use] LLM Response Start
 router.get("/me", requireAuth, async (req, res) => {
     let results;
     try {
@@ -36,16 +38,24 @@ router.get("/me", requireAuth, async (req, res) => {
         },
     });
 });
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I learned why total bets and win rate use different counts, since if someone has one win, one loss, and one pending bet they have three total bets but a 50% win rate because only two bets have a result. The local test aslo checked that another users bet didnot change those numbers, and that helped me understand why the query filters by the signedin user before counting anything.
 
 // [GenAI Use] Prompt: "I already have a placeholder for editing the signedin user profile, so make it update just their username using the account from requireAuth, then return the updated user if it saves and show a clear message if the name is already taken."
 // [GenAI Use] LLM Response Start
 router.patch("/me", requireAuth, async (req, res) => {
     const { username } = req.body ?? {};
-    if (typeof username !== "string" || username.length < 3 || username.length > 30) {
+    // [GenAI Use] LLM Response End
+    // [GenAI Use] Prompt: my teammate said this "Nice Job! tiny fix i saw that should be fixed before merging, essentially the length check runs before the trim which is something you should look at before merging. Also the playwrite tests mock the api so they cant catch this one, a check for a name thats too short after trimming mogiht help" but i wasn't sure where I was looking at, can you help me solve the problem?
+    // [GenAI Use] LLM Response Start
+    const cleanUsername = typeof username === "string" ? username.trim() : "";
+    if (cleanUsername.length < 3 || cleanUsername.length > 30) {
         return res.status(400).json({ error: "Username must be 3-30 characters." });
     }
-    const cleanUsername = username.trim();
+    // [GenAI Use] LLM Response End
+    // [GenAI Use] Reflection: The old check counted the spaces in "  ab  ", then passed "ab" to the database. The length check now uses the same username that will be saved.
 
+    // [GenAI Use] LLM Response Start
     try {
         const user = await User.findByIdAndUpdate(
             req.userId,

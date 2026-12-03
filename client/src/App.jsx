@@ -1,5 +1,6 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { BrowserRouter, Link, Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import { api } from './api.js'
 import { AuthProvider } from './AuthContext.jsx'
 import RequireAuth from './auth/RequireAuth.jsx'
 import { useAuth } from './auth/context.js'
@@ -44,6 +45,46 @@ function AppLayout() {
   )
 }
 
+// [GenAI Use] Prompt: "I already have the account page and the /api/users/me route, so help and teach me how to add a Betting stats section that uses the existing API helper: show total bets, wins, losses, pending bets, win rate, and turn soemthing like 0.75 into 75%. If the request fails show the error in that section and the account page should remain visible"
+// [GenAI Use] LLM Response Start
+const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 2 })
+
+function BettingStats() {
+  const [stats, setStats] = useState(null)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    const controller = new AbortController()
+    api('/users/me', { signal: controller.signal })
+      .then(({ stats }) => {
+        if (controller.signal.aborted) return
+        if (!stats) throw new Error('The server did not return your betting stats.')
+        setStats(stats)
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setError(error.message)
+      })
+    return () => controller.abort()
+  }, [])
+
+  return (
+    <section className="account-card account-stats" aria-labelledby="betting-stats-heading">
+      <div className="card-topline"><h2 id="betting-stats-heading">Betting stats</h2></div>
+      {error && <p role="alert">{error}</p>}
+      {!error && !stats && <p role="status">Loading betting stats…</p>}
+      {stats && <dl>
+        <div><dt>Total bets</dt><dd>{stats.totalBets}</dd></div>
+        <div><dt>Wins</dt><dd>{stats.wins}</dd></div>
+        <div><dt>Losses</dt><dd>{stats.losses}</dd></div>
+        <div><dt>Pending bets</dt><dd>{stats.pending}</dd></div>
+        <div><dt>Win rate</dt><dd>{percent.format(stats.winRate)}</dd></div>
+      </dl>}
+    </section>
+  )
+}
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I learned that the server already calculates the win rate so the page has to just format it as a percent and that is all. Keeping the stats request inside this component also lets me show an error there while the rest of the Account page stays visible.
+
 function AccountHome() {
   const { user } = useAuth()
   return (
@@ -68,6 +109,7 @@ function AccountHome() {
           {/* [GenAI Use] Reflection: I learned that the Account page can keep showing the existing profile while the form handles its own input and save messages. The user ID key gives the form a fresh draft if the signed-in account changes. */}
         </section>
       </div>
+      <BettingStats key={user.id} />
       <section className="next-call">
         <h2>See all your bets and their results in one place.</h2>
         <Link className="button" to="/portfolio">View Portfolio <span aria-hidden="true">→</span></Link>

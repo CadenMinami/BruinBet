@@ -2,6 +2,10 @@ import { test, expect } from '@playwright/test'
 
 const credentials = { email: 'bruin_test@ucla.edu', password: 'DemoOnly123!' }
 const regularUser = { id: 'aaaaaaaaaaaaaaaaaaaaaaaa', username: 'bruin_test', email: credentials.email, balance: 1000, isAdmin: false }
+// [GenAI Use] Prompt: "already have an api helper in my Playwright tests that mocks the login and account requests, so help me add a mock for /api/users/me that returns zero bets by default, and I want each test to be able to pass in different stats or make that request return a 503"
+// [GenAI Use] LLM Response Start
+const emptyStats = { totalBets: 0, wins: 0, losses: 0, pending: 0, winRate: 0 }
+// [GenAI Use] LLM Response End
 const token = (seconds = 3600) => ['header', Buffer.from(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + seconds, sub: regularUser.id })).toString('base64url'), 'test-signature'].join('.')
 
 const sampleMarket = {
@@ -15,7 +19,21 @@ const sampleMarket = {
 }
 
 async function api(page, overrides = {}) {
-  const state = { user: { ...regularUser }, token: token(), meStatus: 200, signupStatus: 201, signupToken: false, loginStatus: 200, betsStatus: 200, markets: [sampleMarket], ...overrides }
+  const state = {
+    user: { ...regularUser },
+    token: token(),
+    meStatus: 200,
+    signupStatus: 201,
+    signupToken: false,
+    loginStatus: 200,
+    betsStatus: 200,
+    markets: [sampleMarket],
+    // [GenAI Use] LLM Response Start
+    statsStatus: 200,
+    stats: emptyStats,
+    // [GenAI Use] LLM Response End
+    ...overrides,
+  }
   const calls = []
   await page.context().route('**/api/**', async (route) => {
     const request = route.request()
@@ -44,6 +62,12 @@ async function api(page, overrides = {}) {
     } else if (path === '/api/auth/me') {
       status = state.meStatus
       data = status === 200 ? { user: state.user } : { error: status === 401 ? 'Invalid or expired token.' : 'Service temporarily unavailable.' }
+    // [GenAI Use] LLM Response Start
+    } else if (path === '/api/users/me') {
+      status = state.statsStatus
+      data = status === 200 ? { user: state.user, stats: state.stats } : { error: 'Unable to load your betting stats.' }
+    // [GenAI Use] LLM Response End
+    // [GenAI Use] Reflection: I learned how to reuse the same mock for different cases, where it gives me zero bets by default and a test can pass in it own numbers or a 503 to check what the page shows
     } else if (path === '/api/users/me/bets') {
       status = state.betsStatus
       data = status === 200 ? { bets: [] } : { error: 'Unavailable' }
@@ -72,7 +96,7 @@ test('saving a username updates the Account heading and survives a reload', asyn
   await page.goto('/account')
   await page.getByLabel('New username').fill('  bruin_updated  ')
   await page.getByRole('button', { name: 'Save username' }).click()
-  await expect(page.getByRole('status')).toHaveText('Username updated.')
+  await expect(page.getByRole('status').filter({ hasText: 'Username updated.' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'bruin_updated' })).toBeVisible()
   expect(calls.find((call) => call.method === 'PATCH')).toMatchObject({
     path: '/api/users/me',
@@ -115,7 +139,8 @@ test('signed-out visitors can browse markets', async ({ page }) => {
   expect(calls.map((c) => c.path)).toEqual(['/api/markets'])
   expect(calls[0].authorization).toBeUndefined()
 })
-
+// [GenAI Use] Prompt: "help me write a Playwright test for someone who opens My Bets before logging in. Check that the app sends them to login takes them back to My Bets after they sign in and keeps them signed in when they refresh, and then check that logging out sends them back to login"
+// [GenAI Use] LLM Response Start
 test('login returns to a protected destination, restores on refresh, and logs out', async ({ page }) => {
   await api(page)
   await page.goto('/portfolio')
@@ -136,6 +161,8 @@ test('login returns to a protected destination, restores on refresh, and logs ou
   await page.goBack()
   await expect(page).toHaveURL(/\/login$/)
 })
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: This test helped me understand why we remember which page the user tried to open, since if they started on My Bets they should land there after logging in. Refresh checks that the session is restored and logout checks that the saved token is cleared
 
 test('incorrect password stays on login without storing a token', async ({ page }) => {
   await api(page)
@@ -195,6 +222,8 @@ test('duplicate signup shows the backend error', async ({ page }) => {
   await expect(page.getByRole('alert')).toHaveText('Username or email is already registered.')
 })
 
+// [GenAI Use] Prompt: "help me test what happens when signup creates the account but automatic login fails, I want to check that the app sends the user to login add then keeps their email filled in and then only sends one signup request"
+// [GenAI Use] LLM Response Start
 test('successful signup with a failed automatic login directs to login', async ({ page }) => {
   const { calls } = await api(page, { loginStatus: 503 })
   await page.goto('/signup')
@@ -205,7 +234,8 @@ test('successful signup with a failed automatic login directs to login', async (
   await expect(page.getByLabel('UCLA email')).toHaveValue(credentials.email)
   expect(calls.filter((call) => call.path === '/api/auth/signup')).toHaveLength(1)
 })
-
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: This test helped me see why the app tells the user their account was created even if automatic login fails. I can check that the email is still filled in and that the app didn’t try to create the account again.
 test('expired stored sessions are cleared before protected content is rendered', async ({ page }) => {
   await api(page)
   await page.addInitScript((value) => localStorage.setItem('token', value), token(-10))
@@ -234,6 +264,40 @@ test('temporary account-fetch failure keeps the token and can be retried', async
   await page.getByRole('button', { name: 'Try again' }).click()
   await expect(page.getByRole('heading', { name: 'bruin_test' })).toBeVisible()
 })
+
+// [GenAI Use] Prompt: "help me write three Playwright tests for the acoount stats using the mock helper I already have. check that no bets shows all zeros and 0% and also that 3 wins and 1 loss shows 75% even with 2 pending bets. also that a failed stats request shows an error while the account details and balance are still there"
+// [GenAI Use] LLM Response Start
+test('account displays zeros and 0% for a user with no bets', async ({ page }) => {
+  const { state, calls } = await api(page)
+  await page.addInitScript((value) => localStorage.setItem('token', value), state.token)
+  await page.goto('/account')
+  const stats = page.getByRole('region', { name: 'Betting stats' })
+  await expect(stats.locator('dt')).toHaveText(['Total bets', 'Wins', 'Losses', 'Pending bets', 'Win rate'])
+  await expect(stats.locator('dd')).toHaveText(['0', '0', '0', '0', '0%'])
+  expect(calls.find((call) => call.path === '/api/users/me')).toMatchObject({
+    method: 'GET', authorization: 'Bearer ' + state.token,
+  })
+})
+
+test('account displays settled and pending bets with a percentage win rate', async ({ page }) => {
+  const { state } = await api(page, { stats: { totalBets: 6, wins: 3, losses: 1, pending: 2, winRate: 0.75 } })
+  await page.addInitScript((value) => localStorage.setItem('token', value), state.token)
+  await page.goto('/account')
+  const stats = page.getByRole('region', { name: 'Betting stats' })
+  await expect(stats.locator('dd')).toHaveText(['6', '3', '1', '2', '75%'])
+})
+
+test('account keeps its details visible if betting stats fail to load', async ({ page }) => {
+  const { state } = await api(page, { statsStatus: 503 })
+  await page.addInitScript((value) => localStorage.setItem('token', value), state.token)
+  await page.goto('/account')
+  const stats = page.getByRole('region', { name: 'Betting stats' })
+  await expect(stats.getByRole('alert')).toHaveText('Unable to load your betting stats.')
+  await expect(page.getByRole('heading', { name: 'Account details' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Current balance' })).toBeVisible()
+})
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I learned to check what the user actually sees. The tests check that an empty account shows 0%, that a win rate of 0.75 from the server shows up as 75%, and that a failed stats request still leaves the balance and account details visible.
 
 test('protected API 401 redirects an existing session to login', async ({ page }) => {
   await api(page, { betsStatus: 401 })
