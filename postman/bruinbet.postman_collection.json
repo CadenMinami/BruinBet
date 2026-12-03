@@ -1,7 +1,7 @@
 {
 	"info": {
 		"name": "BruinBet API",
-		"description": "Tests for auth, markets, bets, settle and comments. Run npm run seed first, then run the whole collection in order (Run collection). The test market closes closeAfterSeconds after it gets created, so the close/settle part waits a few seconds.",
+		"description": "Tests for auth, markets, bets, settle and comments. npm run seed wipes the db in MONGODB_URI, so point it at your own db first (.../bruinbet_yourname), never the shared one. Then run npm run seed, start the server, and run the whole collection in order (Run collection). The test market closes closeAfterSeconds after it gets created, so the close/settle part waits a few seconds.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"item": [
