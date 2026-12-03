@@ -2,7 +2,10 @@ import { test, expect } from '@playwright/test'
 
 const credentials = { email: 'bruin_test@ucla.edu', password: 'DemoOnly123!' }
 const regularUser = { id: 'aaaaaaaaaaaaaaaaaaaaaaaa', username: 'bruin_test', email: credentials.email, balance: 1000, isAdmin: false }
+// [GenAI Use] Prompt: "already have an api helper in my Playwright tests that mocks the login and account requests, so help me add a mock for /api/users/me that returns zero bets by default, and I want each test to be able to pass in different stats or make that request return a 503"
+// [GenAI Use] LLM Response Start
 const emptyStats = { totalBets: 0, wins: 0, losses: 0, pending: 0, winRate: 0 }
+// [GenAI Use] LLM Response End
 const token = (seconds = 3600) => ['header', Buffer.from(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + seconds, sub: regularUser.id })).toString('base64url'), 'test-signature'].join('.')
 
 const sampleMarket = {
@@ -25,8 +28,10 @@ async function api(page, overrides = {}) {
     loginStatus: 200,
     betsStatus: 200,
     markets: [sampleMarket],
+    // [GenAI Use] LLM Response Start
     statsStatus: 200,
     stats: emptyStats,
+    // [GenAI Use] LLM Response End
     ...overrides,
   }
   const calls = []
@@ -50,9 +55,12 @@ async function api(page, overrides = {}) {
     } else if (path === '/api/auth/me') {
       status = state.meStatus
       data = status === 200 ? { user: state.user } : { error: status === 401 ? 'Invalid or expired token.' : 'Service temporarily unavailable.' }
+    // [GenAI Use] LLM Response Start
     } else if (path === '/api/users/me') {
       status = state.statsStatus
       data = status === 200 ? { user: state.user, stats: state.stats } : { error: 'Unable to load your betting stats.' }
+    // [GenAI Use] LLM Response End
+    // [GenAI Use] Reflection: I learned how to reuse the same mock for different cases, where it gives me zero bets by default and a test can pass in it own numbers or a 503 to check what the page shows
     } else if (path === '/api/users/me/bets') {
       status = state.betsStatus
       data = status === 200 ? { bets: [] } : { error: 'Unavailable' }
@@ -212,6 +220,8 @@ test('temporary account-fetch failure keeps the token and can be retried', async
   await expect(page.getByRole('heading', { name: 'bruin_test' })).toBeVisible()
 })
 
+// [GenAI Use] Prompt: "help me write three Playwright tests for the acoount stats using the mock helper I already have. check that no bets shows all zeros and 0% and also that 3 wins and 1 loss shows 75% even with 2 pending bets. also that a failed stats request shows an error while the account details and balance are still there"
+// [GenAI Use] LLM Response Start
 test('account displays zeros and 0% for a user with no bets', async ({ page }) => {
   const { state, calls } = await api(page)
   await page.addInitScript((value) => localStorage.setItem('token', value), state.token)
@@ -241,6 +251,8 @@ test('account keeps its details visible if betting stats fail to load', async ({
   await expect(page.getByRole('heading', { name: 'Account details' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Current balance' })).toBeVisible()
 })
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I learned to check what the user actually sees. The tests check that an empty account shows 0%, that a win rate of 0.75 from the server shows up as 75%, and that a failed stats request still leaves the balance and account details visible.
 
 test('protected API 401 redirects an existing session to login', async ({ page }) => {
   await api(page, { betsStatus: 401 })

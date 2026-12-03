@@ -41,6 +41,8 @@ function AppLayout() {
   )
 }
 
+// [GenAI Use] Prompt: "I already have the account page and the /api/users/me route, so help and teach me how to add a Betting stats section that uses the existing API helper: show total bets, wins, losses, pending bets, win rate, and turn soemthing like 0.75 into 75%. If the request fails show the error in that section and the account page should remain visible"
+// [GenAI Use] LLM Response Start
 const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 2 })
 
 function BettingStats() {
@@ -76,6 +78,8 @@ function BettingStats() {
     </section>
   )
 }
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I learned that the server already calculates the win rate so the page has to just format it as a percent and that is all. Keeping the stats request inside this component also lets me show an error there while the rest of the Account page stays visible.
 
 function AccountHome() {
   const { user } = useAuth()
