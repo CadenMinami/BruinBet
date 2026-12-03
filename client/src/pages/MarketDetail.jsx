@@ -9,13 +9,14 @@ import { useAuth } from '../AuthContext.jsx'
 import Comments from '../components/Comments.jsx'
 import SettlePanel from '../components/SettlePanel.jsx'
 import './Markets.css'
+import './MarketDetail.css'
 
 export default function MarketDetail() {
     const { id } = useParams()
     const { user, refreshUser } = useAuth()
     const [market, setMarket] = useState(null)
     const [error, setError] = useState('')
-    const [pick, setPick] = useState(null)
+    const [pick, setPick] = useState(0)
     const [amount, setAmount] = useState('')
     const [betError, setBetError] = useState('')
     const [message, setMessage] = useState('')
@@ -100,69 +101,143 @@ export default function MarketDetail() {
         // [GenAI Use] LLM Response Start
     }
 
+    // [GenAI Use] Prompt: I want to graphically display the odds as bars (like on the all Markets page) and include the odds as percentages, and have a panel to the right where you can place a bet, like Kalshi. 
+    // [GenAI Use] Reflection: Prior to making this change, this page only had the equivalent of what is now the panel, allowing you to place a bet. I felt that a user would not be able to intuit the odds very well, without some kind of more apparent and graphical display of the odds. I liked the general layout that Kalshi uses for their market pages, so I had the AI reference that in creating ours. However, due to our markets being somewhat different in possible outcomes vs Kalshi, this caused a problem where there was a lot of redundant information (i.e. the same information appearing multiple times, right next to each other) and I felt that overall the UI that the AI generated was not as intuitive as it could be. Hence, I had to iterate with it a bit and also made some manual changes to arrive at what I think is a more intuitive layout, where the outcome and chances are displayed in a big button that you can select to place a bet. 
+    // [GenAI Use] LLM Response Start
+    const chanceOf = (outcome) => Math.round(100 / outcome.odds)
+    const picked = pick === null ? null : market.outcomes[pick]
+    const closesDate = new Date(market.closesAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+
     return (
-        <main>
-            <Link to="/">← All markets</Link>
-            <p className="market-category">{market.category}</p>
-            <h1 className="page-title">{market.question}</h1>
-            <p className="market-closes">
-                {closed ? 'Closed' : 'Closes'} {new Date(market.closesAt).toLocaleString()}
-            </p>
+        <main className="market-page">
+            <Link to="/" className="back-link">← All markets</Link>
 
-            {market.status === 'settled' && (
-                <p>Result: <strong>{market.outcomes[market.winningOutcome].label}</strong></p>
-            )}
+            <header className="market-header">
+                <p className="market-category">{market.category}</p>
+                <h1 className="page-title">{market.question}</h1>
+                <p className="market-closes">
+                    {closed ? 'Closed' : 'Closes'} {new Date(market.closesAt).toLocaleString()}
+                </p>
+            </header>
 
-            <div className="outcome-options" role="radiogroup" aria-label="Outcomes">
-                {market.outcomes.map((outcome, index) => (
-                    <button
-                        key={outcome.label}
-                        type="button"
-                        role="radio"
-                        aria-checked={pick === index}
-                        className={'outcome-option' + (pick === index ? ' selected' : '')}
-                        disabled={closed}
-                        onClick={() => setPick(index)}
-                    >
-                        <span>{outcome.label}</span>
-                        <span>{outcome.odds}x</span>
-                    </button>
-                ))}
+            <div className="market-layout">
+                {/* left: current odds */}
+                <section className="market-odds" aria-labelledby="odds-heading">
+                    <div className="odds-table-head">
+                        <h2 id="odds-heading">Outcome</h2>
+                        <span className="odds-head-chance">Chance</span>
+                        <span className="odds-head-pick">Payout</span>
+                    </div>
+                    <ul className="odds-table">
+                        {market.outcomes.map((outcome, index) => {
+                            const chance = chanceOf(outcome)
+                            const isWinner = market.status === 'settled' && market.winningOutcome === index
+                            return (
+                                <li key={outcome.label} className={'odds-row' + (isWinner ? ' winner' : '')}>
+                                    <div className="odds-row-info">
+                                        <span className="odds-row-label">
+                                            {outcome.label}
+                                            {isWinner && <span className="winner-tag">Winner</span>}
+                                        </span>
+                                        <div className="outcome-bar-track" aria-hidden="true">
+                                            <div className="outcome-bar-fill" style={{ width: `${chance}%` }} />
+                                        </div>
+                                    </div>
+                                    <span className="odds-row-chance">{chance}%</span>
+                                    <button
+                                        type="button"
+                                        className={'odds-row-pick' + (pick === index ? ' selected' : '')}
+                                        aria-pressed={pick === index}
+                                        aria-label={`Pick ${outcome.label}, pays ${outcome.odds}x`}
+                                        disabled={closed}
+                                        onClick={() => setPick(index)}
+                                    >
+                                        {outcome.odds}x
+                                    </button>
+                                </li>
+                            )
+                        })}
+                    </ul>
+                </section>
+
+                {/* right: bet panel */}
+                <aside className="bet-panel" aria-labelledby="bet-panel-heading">
+                    <p className="bet-panel-kicker" id="bet-panel-heading">Place a bet</p>
+                    <p className="bet-panel-question">{market.question}</p>
+
+                    <div className="bet-panel-toggle" role="group" aria-label="Outcome">
+                        {market.outcomes.map((outcome, index) => (
+                            <button
+                                key={outcome.label}
+                                type="button"
+                                className={'toggle-option' + (pick === index ? ' selected' : '')}
+                                aria-pressed={pick === index}
+                                disabled={closed}
+                                onClick={() => setPick(index)}
+                            >
+                                <span className="toggle-label">{outcome.label}</span>
+                                <span className="toggle-chance">{chanceOf(outcome)}%</span>
+                            </button>
+                        ))}
+                    </div>
+
+                    {closed ? (
+                        <p className="bet-panel-closed">
+                            {market.status === 'settled'
+                                ? <>Settled: <strong>{market.outcomes[market.winningOutcome].label}</strong> won.</>
+                                : 'Betting is closed. Waiting for the result.'}
+                        </p>
+                    ) : user ? (
+                        <form className="bet-panel-form" onSubmit={placeBet}>
+                            <label className="bet-amount">
+                                <span>B-Coins</span>
+                                <input
+                                    type="number"
+                                    aria-label="Bet amount in B-Coins"
+                                    min="1"
+                                    step="1"
+                                    inputMode="numeric"
+                                    placeholder="0"
+                                    value={amount}
+                                    onChange={(e) => setAmount(e.target.value)}
+                                />
+                            </label>
+
+                            <dl className="bet-panel-stats">
+                                <div>
+                                    <dt>Odds</dt>
+                                    <dd>{picked ? `${chanceOf(picked)}% chance` : '—'}</dd>
+                                </div>
+                                <div className="max-payout">
+                                    <dt>Max payout</dt>
+                                    <dd>{payout ? payout.toLocaleString('en-US') : 0}</dd>
+                                </div>
+                            </dl>
+
+                            {betError && <p className="error" role="alert">{betError}</p>}
+                            {message && <p className="success" role="status">{message}</p>}
+                            {balanceNote && <p className="fine-print" role="status">{balanceNote}</p>}
+
+                            <button type="submit" className="bet-panel-submit" disabled={placing}>
+                                {placing ? 'Placing…' : 'Place bet'}
+                            </button>
+                            <p className="fine-print">Bets are final. Odds lock in when you place it.</p>
+                        </form>
+                    ) : (
+                        <Link className="button bet-panel-submit" to="/login" state={{ from: `/markets/${id}` }}>
+                            Log in to bet
+                        </Link>
+                    )}
+
+                    {user?.isAdmin && closed && <SettlePanel market={market} onSettled={setMarket} />}
+                </aside>
+
+                <div className="market-comments">
+                    <Comments marketId={market._id} />
+                </div>
             </div>
-
-            {!closed && user && (
-                <form className="bet-slip" onSubmit={placeBet}>
-                    <label>
-                        Bet amount
-                        <input type="number" min="1" step="1" value={amount} onChange={(e) => setAmount(e.target.value)} />
-                    </label>
-                    {payout && <p>Payout if it wins: <strong>{payout} B-Coins</strong></p>}
-                    {betError && <p className="error">{betError}</p>}
-                    {message && <p className="success">{message}</p>}
-                    {/* [GenAI Use] LLM Response End */}
-                    {/* [GenAI Use] LLM Response Start */}
-                    {balanceNote && <p className="fine-print" role="status">{balanceNote}</p>}
-                    {/* [GenAI Use] LLM Response End */}
-                    {/* [GenAI Use] LLM Response Start */}
-                    <button type="submit" className="button" disabled={placing}>
-                        {placing ? 'Placing...' : 'Place bet'}
-                    </button>
-                    <p className="fine-print">Bets are final. Odds lock in when you place it.</p>
-                </form>
-            )}
-
-            {!closed && !user && (
-                <p><Link to="/login">Log in</Link> to place a bet.</p>
-            )}
-
-            {closed && market.status === 'open' && !user?.isAdmin && (
-                <p>Betting is closed. Waiting for the result.</p>
-            )}
-
-            {user?.isAdmin && closed && <SettlePanel market={market} onSettled={setMarket} />}
-
-            <Comments marketId={market._id} />
         </main>
     )
+    // [GenAI Use] LLM Response End
 }
 // [GenAI Use] LLM Response End

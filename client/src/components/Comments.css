@@ -1,39 +1,63 @@
-.comments {
-    margin-top: 32px;
-}
+/* [GenAI Use] LLM Response Start */
+.comments-title { display: flex; align-items: baseline; gap: 8px; margin: 0 0 14px; font-size: 20px; color: var(--navy); }
+.comments-count { padding: 2px 9px; border-radius: 999px; background: #d0dbe6; color: var(--muted); font-size: 13px; font-weight: 700; }
 
-.comments ul {
-    list-style: none;
+/* one big rounded box; children are separated by borders inside it */
+/* the wrapper no longer draws a border; its two children do */
+.comments-box { background: transparent; }
+
+.comment-compose {
+    padding: 18px 20px;
+    border: 1px solid var(--border);
+    border-radius: 16px 16px 0 0;      /* top-left, top-right, bottom-right, bottom-left */
+    background: white;
+}
+.comment-compose:hover,
+.comment-compose:focus-within { border-color: #6694b8; }
+
+.comments-feed {
+    border: 1px solid var(--border);
+    border-top: 0;                     /* the compose box's bottom border is the separator */
+    border-radius: 0 0 16px 16px;
+    background: white;
+    overflow: hidden;                  /* keeps contents inside the rounded bottom corners */
+}
+.comment-compose textarea {
+    display: block;
+    width: 100%;
+    min-height: 64px;
     padding: 0;
-}
-
-.comments li {
-    border-bottom: 1px solid #ddd;
-    padding: 8px 0;
-}
-
-.comments li p {
-    margin: 4px 0 0;
-}
-
-.comment-time {
-    margin-left: 8px;
-    color: #777;
-    font-size: 0.85em;
-}
-
-.comments form {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    max-width: 500px;
-}
-
-.comments textarea {
-    min-height: 60px;
+    border: 0;
+    resize: vertical;
+    background: transparent;
+    color: var(--navy);
     font: inherit;
+    line-height: 1.5;
 }
+.comment-compose textarea:focus-visible { outline: none; }
+.comment-compose textarea::placeholder { color: #718094; }
 
-.comments button {
-    align-self: flex-start;
-}
+.comment-compose-actions { display: flex; justify-content: flex-end; align-items: center; gap: 14px; margin-top: 10px; }
+.comment-length { color: var(--muted); font-size: 12px; }
+.comment-post { padding: 9px 22px; border-radius: 999px; }
+.comment-post:disabled { cursor: default; }
+
+.comment-login { margin: 0; color: var(--muted); }
+
+.comments-error { margin: 0; padding: 12px 20px; border-bottom: 1px solid var(--border); }
+
+/* empty state sits where comments would be */
+.comments-empty { margin: 0; padding: 32px 20px; text-align: center; color: var(--muted); }
+
+/* comment list */
+.comment-list { list-style: none; margin: 0; padding: 0; }
+.comment { display: flex; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.comment:last-child { border-bottom: 0; }      /* the box's own border closes the last one */
+.comment .avatar { flex-shrink: 0; }
+
+.comment-body { min-width: 0; }
+.comment-header { display: flex; align-items: baseline; gap: 8px; }
+.comment-header strong { color: var(--navy); }
+.comment-time { color: var(--muted); font-size: 12px; }
+.comment-text { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* [GenAI Use] LLM Response End */

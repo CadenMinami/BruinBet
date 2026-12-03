@@ -67,7 +67,7 @@ export default function AuthPage({ mode }) {
             <div><strong>1,000 B-Coins</strong><span>Every new account starts here.</span></div>
           </div>
         </div>
-        <p className="story-footer">Campus predictions. Virtual coins. Just for fun.</p>
+        <p className="story-footer"></p>
       </section>
 
       <section className="auth-panel" aria-labelledby="form-title">

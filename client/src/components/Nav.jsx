@@ -22,7 +22,7 @@ export default function Nav() {
           <span className="avatar" aria-hidden="true">{user.username?.charAt(0).toUpperCase() || 'B'}</span>
           <button className="text-button" onClick={logout}>Log out</button>
         </> : <>
-          <Link to="/login">Log in</Link>
+          <Link to="/login" className="header-login">Log in</Link>
           <Link className="button" to="/signup">Sign up</Link>
         </>}
       </div>

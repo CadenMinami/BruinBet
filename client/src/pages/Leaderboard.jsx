@@ -31,11 +31,7 @@ export default function Leaderboard() {
 
   return (
     <main className="leaderboard">
-      <p className="eyebrow">WHO'S CALLING IT</p>
       <h1 className="page-title">Leaderboard</h1>
-      <p className="page-intro">
-        {type === 'balance' ? 'Bruins with the most B-Coins right now.' : 'Most B-Coins won on bets settled in the last 30 days.'}
-      </p>
 
       <div className="leaderboard-tabs" role="group" aria-label="Ranking">
         {TABS.map((t) => (
@@ -50,6 +46,10 @@ export default function Leaderboard() {
           </button>
         ))}
       </div>
+
+      <p className="page-intro">
+        {type === 'balance' ? 'Bruins with the most B-Coins right now.' : 'Most B-Coins won on bets settled in the last 30 days.'}
+      </p>
 
       {error && <p className="error" role="alert">{error}</p>}
       {!error && !data && <p>Loading leaderboard...</p>}

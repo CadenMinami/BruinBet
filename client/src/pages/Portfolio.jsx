@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { apiRequest } from '../api.js'
 import './Portfolio.css'
+import { Link } from 'react-router-dom'
 
 function Portfolio() {
   const [bets, setBets] = useState([])
@@ -44,9 +45,7 @@ function Portfolio() {
 
   return (
     <div className="portfolio">
-      <h1>Portfolio</h1>
-
-      {/* <p className = "eyebrow bet-count">OPEN {openBets.length} · CLOSED {closedBets.length}</p> */}
+      <h1 className="page-title">Portfolio</h1>
 
       <div className="bet-tabs">
         <button type="button" className={tab === 'open' ? 'bet-tab active' : 'bet-tab'} onClick={() => setTab('open')}>
@@ -89,8 +88,12 @@ function BetCard({ bet }) {
 
   const goodOrBad = chance >= 50 ? 'good' : 'bad'
 
-  return (
+  // [GenAI Use] Prompt: Now that individual Market pages have been implemented, I want to be able to click on each bet card in Portfolio and be taken to the page for that market.
+  // [GetAI Use] Reflection: I knew how to make a button go to a link, but I wasn't sure how to have the entire card act as a button, where you could click anywhere on the card and be redirected. I learned that I could wrap the entire thing in a const and thus be able to treat the entire thing as a button to a link, while still returning that const so that it renders as UI. 
+  // [GenAI Use] LLM Response Start
+  const card = (
     <article className="bet-card">
+      {/* ...everything that's inside your <article> now, unchanged... */}
       <div className="bet-card-header">
         <h2>{question}</h2>
         <span className={'badge badge-' + bet.result}>{bet.result}</span>
@@ -111,6 +114,17 @@ function BetCard({ bet }) {
       </div>
     </article>
   )
+
+  // no market details (e.g. it was deleted) → nothing to link to
+  if (!market) return card
+
+  return (
+    <Link to={`/markets/${market._id}`} className="bet-card-link">
+      {card}
+    </Link>
+  )
+  // [GenAI Use] LLM Response End
+
 }
 
 export default Portfolio

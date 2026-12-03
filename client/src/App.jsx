@@ -87,9 +87,10 @@ function BettingStats() {
 
 function AccountHome() {
   const { user } = useAuth()
+  const [editingUsername, setEditingUsername] = useState(false)
+  const [usernameNote, setUsernameNote] = useState('')
   return (
     <main>
-      <p className="eyebrow">YOUR CORNER OF CAMPUS</p>
       <h1 className="page-title">{user.username} <span className="role-badge">{user.isAdmin === true ? 'ADMIN' : 'BRUIN'}</span></h1>
       <div className="account-grid">
         <section className="balance-card" aria-labelledby="balance-heading">
@@ -99,14 +100,33 @@ function AccountHome() {
         </section>
         <section className="account-card" aria-labelledby="account-heading">
           <div className="card-topline"><h2 id="account-heading">Account details</h2></div>
-          <span className ="account-details">
-            <dl><dt>Username</dt><dd>{user.username}</dd><dt>UCLA email</dt><dd>{user.email}</dd></dl>
-            <span className="avatar avatar-large">{user.username?.charAt(0).toUpperCase() || 'B'}</span>
-          </span>
-          {/* [GenAI Use] LLM Response Start */}
-          <UsernameForm key={user.id} />
-          {/* [GenAI Use] LLM Response End */}
-          {/* [GenAI Use] Reflection: I learned that the Account page can keep showing the existing profile while the form handles its own input and save messages. The user ID key gives the form a fresh draft if the signed-in account changes. */}
+              {/* [GenAI Use] LLM Response Start */}
+            <dl>
+              <dt>
+                Username
+                {!editingUsername && (
+                  <button
+                    type="button"
+                    className="inline-link-button"
+                    onClick={() => { setUsernameNote(''); setEditingUsername(true) }}
+                  >
+                    (Change username)
+                  </button>
+                )}
+                {usernameNote && <span className="username-note" role="status">{usernameNote}</span>}
+              </dt>
+              <dd>
+                {editingUsername ? (
+                  <UsernameForm
+                    onSaved={() => { setEditingUsername(false); setUsernameNote('Username updated.') }}
+                    onCancel={() => setEditingUsername(false)}
+                  />
+                ) : user.username}
+              </dd>
+              <dt>UCLA email</dt>
+              <dd>{user.email}</dd>
+            </dl>
+            {/* [GenAI Use] LLM Response End */}
         </section>
       </div>
       <BettingStats key={user.id} />

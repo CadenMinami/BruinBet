@@ -1,0 +1,158 @@
+/* [GenAI Use] Prompt: I want to graphically display the odds as bars (like on the all Markets page) and include the odds as percentages, and have a panel to the right where you can place a bet, like Kalshi. */
+/* [GenAI Use] Reflection: See MarketDetail.jsx */
+/* [GenAI Use] LLM Response Start */
+.back-link { display: inline-block; margin-bottom: 20px; color: var(--muted); font-size: 14px; text-decoration: none; }
+.back-link:hover { color: var(--blue); }
+
+.market-header { margin-bottom: 28px; }
+.market-header .page-title { margin: 6px 0 8px; }
+
+/* desktop: odds + comments on the left, panel on the right */
+.market-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-areas:
+        "odds     panel"
+        "comments panel";
+    column-gap: 32px;
+    align-items: start;
+}
+.market-odds     { grid-area: odds; min-width: 0; }
+.market-comments { grid-area: comments; min-width: 0; }
+.bet-panel       { grid-area: panel; }
+
+/* odds table: header and rows share the same 3 columns */
+.odds-table-head,
+.odds-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 64px 88px;
+    align-items: center;
+    gap: 16px;
+}
+.odds-table-head {
+    padding: 0 4px 10px;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+.odds-table-head h2 { margin: 0; font: inherit; }
+.odds-head-chance, .odds-head-pick { text-align: right; }
+.odds-head-pick { text-align: center; }
+
+.odds-table { list-style: none; margin: 0 0 36px; padding: 0; }
+.odds-row { padding: 16px 4px; border-bottom: 1px solid var(--border); }
+.odds-row.winner { background: #f3fbf5; }
+
+.odds-row-label { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-weight: 650; color: var(--navy); }
+.odds-row-chance { text-align: right; font-size: 24px; font-weight: 750; letter-spacing: -.03em; color: var(--navy); }
+
+.winner-tag { padding: 2px 8px; border-radius: 999px; background: #d4f5dd; color: #17642f; font-size: 11px; font-weight: 750; text-transform: uppercase; }
+
+/* override the global solid-blue button */
+.odds-row-pick {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: white;
+    color: var(--blue);
+    font-weight: 700;
+}
+.odds-row-pick:hover { background: #eef4fa; }
+.odds-row-pick.selected { border-color: var(--blue); background: #e8f1f8; }
+.odds-row-pick:disabled { cursor: default; opacity: .55; }
+
+/* bet panel */
+.bet-panel {
+    position: sticky;
+    top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: white;
+    box-shadow: 0 2px 10px rgba(20, 56, 87, .07);
+}
+.bet-panel p { margin: 0; }
+.bet-panel-kicker { font-size: 11px; font-weight: 750; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); }
+.bet-panel-question { color: var(--muted); font-size: 14px; }
+
+.bet-panel-toggle { display: flex; flex-direction: column; gap: 6px; }
+
+.toggle-option {
+    justify-content: space-between;   /* label left, chance right */
+    align-items: baseline;
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: white;
+    color: var(--navy);
+    text-align: left;
+}
+.toggle-option:hover { background: #eef4fa; }
+.toggle-option.selected { border-color: var(--navy); background: var(--navy); color: white; }
+.toggle-option:disabled { cursor: default; opacity: .6; }
+
+.toggle-label  { font-size: 17px; font-weight: 750; }
+.toggle-chance { font-size: 13px; font-weight: 600; opacity: .75; }
+
+.bet-panel-form { display: flex; flex-direction: column; gap: 16px; }
+
+/* amount box: label on the left, number on the right; focus ring on the whole box */
+.bet-amount {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 4px 4px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--muted);
+    font-size: 14px;
+}
+.bet-amount:focus-within { outline: 2px solid #2774ae; outline-offset: 1px; border-color: #2774ae; }
+.bet-amount input {
+    flex: 1;
+    border: 0;
+    padding: 10px;
+    text-align: right;
+    font-size: 22px;
+    font-weight: 750;
+    color: var(--navy);
+    background: transparent;
+}
+.bet-amount input:focus-visible { outline: none; }
+
+.bet-panel-stats { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+.bet-panel-stats div { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.bet-panel-stats dt { color: var(--muted); font-size: 14px;  }
+.bet-panel-stats dd { margin: 0; font-weight: 650; color: var(--navy); }
+.max-payout dd { font-size: 32px; font-weight: 800; letter-spacing: -.03em; }
+
+.bet-panel-submit { width: 100%; padding: 15px 18px; border-radius: 999px; font-size: 16px; }
+.bet-panel .fine-print { text-align: center; }
+
+.bet-panel-closed { padding: 14px; border-radius: 10px; background: #f4f6f9; color: var(--muted); font-size: 14px; }
+.bet-panel .settle-panel { max-width: none; margin: 0; }
+
+/* narrow screens: one column, panel between odds and comments */
+@media (max-width: 900px) {
+    .market-layout {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "odds"
+            "panel"
+            "comments";
+        row-gap: 28px;
+    }
+    .bet-panel { position: static; }
+}
+/* [GenAI Use] LLM Response End */
+
+.market-category {
+    font-size: 20px;
+}
