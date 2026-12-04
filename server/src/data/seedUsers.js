@@ -13,7 +13,7 @@ const users = [
     { username: "josiebruin", email: "josiebruin@ucla.edu", password: "GoBruins2026", isAdmin: false },
     { username: "pauleyfan", email: "pauleyfan@ucla.edu", password: "GoBruins2026", isAdmin: false },
     { username: "bcoins_admin", email: "bcoins.admin@ucla.edu", password: "AdminBruin2026", isAdmin: true },
-    //[GenAi Use] LLM Response End
+
 
     // more sample users so the leaderboard isn't empty
     { username: "westwoodwes", email: "westwoodwes@ucla.edu", password: "GoBruins2026", isAdmin: false },
@@ -31,5 +31,5 @@ const users = [
     { username: "aadarsh", email: "aadarsh@ucla.edu", password: "GoBruins2026", isAdmin: false },
     { username: "juhn", email: "juhn@ucla.edu", password: "GoBruins2026", isAdmin: false },
 ];
-
+    //[GenAI Use] LLM Response End
 export default users;

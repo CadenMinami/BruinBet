@@ -69,7 +69,6 @@ async function seed() {
             createdBy: admin._id,
         };
     });
-    //[GenAI Use] LLM Response End
 
     const markets = await Market.insertMany(marketDocs);
 
@@ -144,3 +143,4 @@ seed()
         process.exitCode = 1;
     })
     .finally(() => mongoose.disconnect());
+    //[GenAI Use] LLM Response End

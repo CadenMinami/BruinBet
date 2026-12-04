@@ -139,7 +139,6 @@ const markets = [
         closesInHours: 6 * 24,
         bets: [["kerckhoffkai", "Yes", 80]],
     },
-    //[GenAI Use] LLM Response End
 
     // D1 sports that already happened, so they're settled
     {
@@ -403,5 +402,5 @@ const markets = [
         comments: [["westwoodwes", "it's LA. no", 11]],
     },
 ];
-
+//[GenAI Use] LLM Response End
 export default markets;
