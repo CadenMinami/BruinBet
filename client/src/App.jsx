@@ -26,7 +26,11 @@ import Leaderboard from './pages/Leaderboard.jsx'
 function PageTitle() {
   const { pathname } = useLocation()
   useEffect(() => {
-    const titles = { '/': 'Markets', '/account': 'Your account', '/login': 'Log in', '/signup': 'Create account', '/my-bets': 'My bets', '/leaderboard': 'Leaderboard', '/admin/create': 'Create a market' }
+    // [GenAI Use] Prompt: "can u fix this page not found thing" (Portfolio loaded, but its tab title said Page not found).
+    // [GenAI Use] LLM Response Start
+    const titles = { '/': 'Markets', '/account': 'Your account', '/login': 'Log in', '/signup': 'Create account', '/portfolio': 'Portfolio', '/leaderboard': 'Leaderboard', '/admin/create': 'Create a market' }
+    // [GenAI Use] LLM Response End
+    // [GenAI Use] Verification: Checked the Portfolio title after navigation and refresh, and the fallback on a missing route.
     // [GenAI Use] LLM Response Start
     const title = pathname.startsWith('/markets/') ? 'Market' : titles[pathname] || 'Page not found'
     document.title = title + ' | BruinBet'
