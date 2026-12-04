@@ -212,7 +212,7 @@ It's the bet, close and settle flow from the sequence diagrams above.
    cd client
    npm run dev
    ```
-3. Reseed so everyone is back at 1000 and the demo markets are fresh:
+3. Reseed so the balances and the demo markets are fresh:
    ```
    cd server
    npm run seed -- 5
@@ -234,16 +234,16 @@ It's the bet, close and settle flow from the sequence diagrams above.
 
 | # | Do this | You should see |
 |---|---|---|
-| 1 | Log in as **joebruin** | **1,000 B-Coins** in the nav |
+| 1 | Log in as **joebruin** | **1,060 B-Coins** in the nav. **Portfolio** has 2 bets in play and 4 settled (3 won, 1 lost) |
 | 2 | Click **Markets**, pick **Dining** and search "De Neve" | The chicken tenders market |
-| 3 | Open it, pick **Yes**, enter **100** and click **Place bet** | "Payout if it wins: 200 B-Coins" before you click, then **900 B-Coins** |
+| 3 | Open it, pick **Yes**, enter **100** and click **Place bet** | **Max payout 200** before you click, then **960 B-Coins** |
 | 4 | At the bottom of the market, post "easy money on yes" | The comment with joebruin's name |
 | 5 | Click **Portfolio** | The bet under **OPEN** as **pending** |
 | 6 | *(Optional)* Log in as **josiebruin** and bet 100 on **No** | **900 B-Coins** |
 | 7 | After the closing time, refresh **Markets** | The market is gone from the open list, so no more bets |
 | 8 | Switch to the admin window (you can show **Create market** here too) | The market under **Needs settling** on the Markets page |
 | 9 | Click it, pick **Yes** as the winning outcome, click **Settle**, then **Yes, settle it** | "1 winning bet, 200 B-Coins paid out." |
-| 10 | Go back to joebruin and refresh | **1,100 B-Coins**, and the bet says **won** under **CLOSED** in Portfolio. josiebruin stays at **900** with **lost** |
+| 10 | Go back to joebruin and refresh | **1,160 B-Coins**, #1 on the **Leaderboard**, and the bet says **won** under **CLOSED** in Portfolio. josiebruin stays at **900** with **lost** |
 
 Logged-out visitors can read comments but get a "Log in" link instead of the comment box.
 

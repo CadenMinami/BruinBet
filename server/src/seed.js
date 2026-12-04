@@ -1,4 +1,4 @@
-// wipes the db and loads sample users + markets for the demo
+// wipes the db and loads sample users, markets, bets + comments for the demo
 //
 // npm run seed        demo markets close 10 min after seeding
 // npm run seed -- 5   demo markets close 5 min after seeding
@@ -62,8 +62,10 @@ async function seed() {
         return {
             question: market.question,
             category: market.category,
-            outcomes: market.outcomes.map((label) => ({ label: label })),
-            closesAt: new Date(now + minutes * 60 * 1000),
+            outcomes: market.outcomes.map((label, i) => ({ label: label, odds: market.odds?.[i] })),
+            closesAt: market.closesAt ? new Date(market.closesAt) : new Date(now + minutes * 60 * 1000),
+            status: market.winner ? "settled" : "open",
+            winningOutcome: market.winner ? market.outcomes.indexOf(market.winner) : null,
             createdBy: admin._id,
         };
     });
@@ -71,7 +73,58 @@ async function seed() {
 
     const markets = await Market.insertMany(marketDocs);
 
-    console.log("\nLogins (everyone starts with 1000 B-Coins):");
+    // username -> id for the sample bets and comments
+    const userIds = {};
+    for (const user of await User.find()) {
+        userIds[user.username] = user._id;
+    }
+
+    // other users' bets. coins come out like a real bet, and finished games pay the winners like settle
+    const betDocs = [];
+    const coinChange = {};
+    seedMarkets.forEach((market, i) => {
+        for (const [username, pick, amount] of market.bets ?? []) {
+            const outcomeIndex = market.outcomes.indexOf(pick);
+            const odds = markets[i].outcomes[outcomeIndex].odds;
+            const potentialPayout = Math.round(amount * odds);
+            let result = "pending";
+            if (market.winner) {
+                result = pick === market.winner ? "won" : "lost";
+            }
+
+            betDocs.push({
+                user: userIds[username],
+                market: markets[i]._id,
+                outcomeIndex: outcomeIndex,
+                amount: amount,
+                odds: odds,
+                potentialPayout: potentialPayout,
+                result: result,
+            });
+            const payout = result === "won" ? potentialPayout : 0;
+            coinChange[username] = (coinChange[username] ?? 0) - amount + payout;
+        }
+    });
+    await Bet.insertMany(betDocs);
+    for (const username in coinChange) {
+        await User.updateOne({ username: username }, { $inc: { balance: coinChange[username] } });
+    }
+
+    const commentDocs = [];
+    seedMarkets.forEach((market, i) => {
+        for (const [username, text, hoursAgo] of market.comments ?? []) {
+            commentDocs.push({
+                user: userIds[username],
+                market: markets[i]._id,
+                text: text,
+                createdAt: new Date(now - hoursAgo * 60 * 60 * 1000),
+            });
+        }
+    });
+    await Comment.insertMany(commentDocs);
+    console.log(`\nAdded ${betDocs.length} sample bets and ${commentDocs.length} comments.`);
+
+    console.log("\nLogins (joebruin has a bet history, josiebruin starts at 1000 with no bets):");
     for (const user of users) {
         const role = user.isAdmin ? "admin" : "user ";
         console.log(`  ${role}  ${user.email}  /  ${user.password}`);
@@ -79,7 +132,7 @@ async function seed() {
 
     console.log(`\nAdded ${markets.length} markets. Closing soon (use these for the demo):`);
     for (const market of markets) {
-        if (market.closesAt - now <= closeInMinutes * 60 * 1000) {
+        if (market.closesAt > now && market.closesAt - now <= closeInMinutes * 60 * 1000) {
             console.log(`  ${market.closesAt.toLocaleTimeString()}  ${market.question}`);
         }
     }
