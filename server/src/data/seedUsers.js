@@ -13,7 +13,23 @@ const users = [
     { username: "josiebruin", email: "josiebruin@ucla.edu", password: "GoBruins2026", isAdmin: false },
     { username: "pauleyfan", email: "pauleyfan@ucla.edu", password: "GoBruins2026", isAdmin: false },
     { username: "bcoins_admin", email: "bcoins.admin@ucla.edu", password: "AdminBruin2026", isAdmin: true },
-    //[GenAi Use] LLM Response End
-];
 
+
+    // more sample users so the leaderboard isn't empty
+    { username: "westwoodwes", email: "westwoodwes@ucla.edu", password: "GoBruins2026", isAdmin: false },
+    { username: "sproulsam", email: "sproulsam@ucla.edu", password: "GoBruins2026", isAdmin: false },
+    { username: "hedrickhana", email: "hedrickhana@ucla.edu", password: "GoBruins2026", isAdmin: false },
+    { username: "boelterbea", email: "boelterbea@ucla.edu", password: "GoBruins2026", isAdmin: false },
+    { username: "powellpat", email: "powellpat@ucla.edu", password: "GoBruins2026", isAdmin: false },
+    { username: "rieberriley", email: "rieberriley@ucla.edu", password: "GoBruins2026", isAdmin: false },
+    { username: "kerckhoffkai", email: "kerckhoffkai@ucla.edu", password: "GoBruins2026", isAdmin: false },
+    { username: "covelcam", email: "covelcam@ucla.edu", password: "GoBruins2026", isAdmin: false },
+    // our team
+    { username: "caden", email: "caden@ucla.edu", password: "GoBruins2026", isAdmin: false },
+    { username: "haruto", email: "haruto@ucla.edu", password: "GoBruins2026", isAdmin: false },
+    { username: "kallie", email: "kallie@ucla.edu", password: "GoBruins2026", isAdmin: false },
+    { username: "aadarsh", email: "aadarsh@ucla.edu", password: "GoBruins2026", isAdmin: false },
+    { username: "juhn", email: "juhn@ucla.edu", password: "GoBruins2026", isAdmin: false },
+];
+    //[GenAI Use] LLM Response End
 export default users;

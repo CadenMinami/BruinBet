@@ -44,10 +44,10 @@ test('sign up, log in, bet, balance drops', async ({ page }) => {
     await page.getByRole('button', { name: 'Log out' }).click()
     await login(page, email, 'GoBruins2026')
 
-    // bet 100 on a seeded market
+    // bet 100 on a seeded market that stays open (real games close on their real dates)
     await page.goto('/')
-    await page.getByText('Will UCLA football beat USC in the rivalry game?').click()
-    await page.getByRole('button', { name: /^UCLA/ }).click()
+    await page.getByText('Which dining hall will serve orange chicken first this week?').click()
+    await page.getByRole('button', { name: /^Feast at Rieber/ }).click()
     await page.getByLabel('Bet amount').fill('100')
     await page.getByRole('button', { name: 'Place bet' }).click()
     await expect(page.getByText('Bet placed.')).toBeVisible()
