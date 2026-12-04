@@ -49,7 +49,8 @@ async function balanceRows() {
 // bets don't change after settling so updatedAt = when it settled
 async function monthlyRows() {
     const since = new Date(Date.now() - MONTH_MS);
-
+    // [GenAI Use] Prompt: "Role: MongoDB aggregation expert. Context: Mongoose app. Bet documents have fields user (ObjectId ref to users), result ('won' or 'lost'), amount, potentialPayout, updatedAt. User documents have username, isAdmin. Task: write a single aggregation pipeline that computes each user's net winnings: sum over bets settled in the last 30 days of (potentialPayout - amount) for won bets and (-amount) for lost bets, returning each user's username and total. Criteria: single pipeline, MongoDB 6."
+    // [GenAI Use] LLM Response Start
     return Bet.aggregate([
         { $match: { result: { $in: ["won", "lost"] }, updatedAt: { $gte: since } } },
         {
@@ -72,6 +73,9 @@ async function monthlyRows() {
         { $sort: { value: -1, "user.username": 1 } },
         { $project: { _id: 0, id: { $toString: "$_id" }, username: "$user.username", value: 1 } },
     ]);
+    // [GenAI Use] LLM Response End
+    // [GenAI Use] Reflection: The AI's draft had the $match/$group core right, but I changed three things after validating against manually computed sums in our dev database. It sorted only by value, so tied users flipped order between requests — I added the username tie-break for deterministic ordering. It included admins in the ranking even though admins settle markets and can't fairly compete — I excluded them with a $match. And it returned raw ObjectIds, which broke the string comparison against req.user._id in the route — I projected id via $toString and shaped the output as {id, username, value}, the same row shape as balanceRows(), so addRanks() works on both without branching.
+
 }
 
 // ties share a rank (1, 2, 2, 4)
