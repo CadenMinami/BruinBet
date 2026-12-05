@@ -94,6 +94,7 @@ function BetCard({ bet }) {
   const card = (
     <article className="bet-card">
       {/* ...everything that's inside your <article> now, unchanged... */}
+      {/* [GenAI Use] LLM Response End */}
       <div className="bet-card-header">
         <h2>{question}</h2>
         <span className={'badge badge-' + bet.result}>{bet.result}</span>
@@ -115,6 +116,7 @@ function BetCard({ bet }) {
     </article>
   )
 
+  {/* [GenAI Use] LLM Response Start */}
   // no market details (e.g. it was deleted) → nothing to link to
   if (!market) return card
 
